@@ -273,30 +273,45 @@
             </p>
         </section>
 
-        <!-- HNSW Index -->
+        <!-- Vector Index -->
         <section class="docs-section">
-            <h2>⚡ The HNSW Vector Index</h2>
+            <h2>⚡ The Vector Index (Flat + Typed Arrays)</h2>
             <p>
-                <strong>HNSW (Hierarchical Navigable Small World)</strong> is the approximate
-                nearest neighbor algorithm used internally by Pinecone, Qdrant, Weaviate, and
-                Milvus. It builds a multi-layer graph where each node connects to its nearest
-                neighbors at different scales.
+                V2 uses a <strong>pure-JavaScript flat vector index</strong> backed by a compact
+                binary <code>Float32Array</code> file. All 8,258 embedding vectors are packed
+                contiguously in memory — making cosine search extremely cache-friendly.
             </p>
-            <h3>Key HNSW Parameters</h3>
+            <h3>How Search Works</h3>
             <div class="formula-block">
-                M = 16           // connections per node (higher = better recall, more RAM)<br>
-                ef_construction = 200  // build-time search width (higher = better index quality)<br>
-                ef_search = 120  // query-time exploration (higher = better recall, slower)<br>
-                Space = "cosine" // distance metric (cosine similarity for embeddings)
+                // All stored vectors are L2-normalized at build time<br>
+                // → dot product = cosine similarity (no division needed at query time)<br><br>
+                for each stored vector v_i:<br>
+                &nbsp;&nbsp;score[i] = dot(queryVec, v_i)   // = cosine_similarity<br>
+                return top-k by score
             </div>
-            <h3>Why HNSW over Brute Force?</h3>
+            <h3>Performance</h3>
             <p>
-                TF-IDF required scanning all 8,000 vectors per query (O(n)). HNSW reduces this
-                to O(log n) with ~95%+ recall — meaning it finds nearly all true nearest neighbors
-                while checking only a tiny fraction of the index. As the corpus grows to 50k or
-                500k problems, HNSW still returns results in sub-milliseconds.
+                For 8,258 vectors × 384 dims: ~3.2M float multiplications per query.
+                V8's JIT compiler aggressively optimizes typed array loops — typical query
+                time is <strong>5-15ms</strong> including embedding the query.
+                The dot product loop is manually unrolled by 4 for better instruction-level parallelism.
             </p>
+            <h3>Production Upgrade Path</h3>
+            <p>
+                At 100k+ vectors, swap the flat index for HNSW (the algorithm used by
+                Pinecone, Qdrant, Weaviate). The embedding model and scoring logic stay identical —
+                only the <code>vectorIndex.search()</code> call changes:
+            </p>
+            <div class="formula-block">
+                // Current (flat, pure JS):<br>
+                const hits = vectorIndex.search(queryVec, k);<br><br>
+                // Pinecone (managed, API):<br>
+                const hits = await index.query({ vector: queryVec, topK: k });<br><br>
+                // Qdrant (self-hosted):<br>
+                const hits = await client.search(collection, { vector: queryVec, limit: k });
+            </div>
         </section>
+
 
         <!-- Pipeline -->
         <section class="docs-section">
@@ -327,8 +342,8 @@
             <div class="pipeline-step">
                 <div class="step-num">4</div>
                 <div class="step-content">
-                    <h4>Build HNSW Index</h4>
-                    <p>Insert all vectors into hnswlib-node. Save binary index (~8MB) + metadata.json to disk.</p>
+                    <h4>Save Vector Index</h4>
+                    <p>Pack all Float32 vectors into a single compact binary file + metadata.json. Zero-copy memory mapping at load time.</p>
                 </div>
             </div>
 
