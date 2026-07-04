@@ -1,7 +1,7 @@
 {
-  "name": "dsa_bse",
-  "version": "1.0.0",
-  "description": "DSA based search engine",
+  "name": "dsa_search_v2",
+  "version": "2.0.0",
+  "description": "DSA Semantic Search Engine — powered by Sentence Transformers + HNSW vector index",
   "homepage": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine#readme",
   "bugs": {
     "url": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine/issues"
@@ -20,14 +20,15 @@
     "start": "node index.js"
   },
   "dependencies": {
+    "@xenova/transformers": "^2.17.2",
     "cheerio": "^1.2.0",
+    "dotenv": "^16.5.0",
     "express": "^5.2.1",
+    "hnswlib-node": "^3.0.0",
     "jsdom": "^28.1.0",
-    "natural": "^8.1.1",
     "node-fetch": "^3.3.2",
     "puppeteer": "^24.37.5",
     "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2",
-    "stopword": "^3.1.5"
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
   }
 }

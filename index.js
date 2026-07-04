@@ -1,26 +1,43 @@
+/**
+ * index.js  (V2 — Semantic Search Server)
+ * 
+ * Replaces TF-IDF + cosine similarity with:
+ *   - HNSW vector index (hnswlib-node) for ANN search
+ *   - Sentence Transformer embeddings for query encoding
+ * 
+ * Routes:
+ *   POST /search  — semantic search
+ *   GET  /status  — health + model info
+ *   GET  /stats   — index statistics
+ */
+
 import express from "express";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import pkg from "natural";
-import preprocess from "./utils/preprocess.js";
+import { HierarchicalNSW } from "hnswlib-node";
+import { embed, EMBEDDING_DIM, MODEL_DISPLAY_NAME } from "./utils/embed.js";
 import "dotenv/config";
 
-const { TfIdf } = pkg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-let isReady = false;
-let problems = [];
-let tfidf = new TfIdf();
-let docVectors = [];
-let docMagnitudes = [];
+// ─────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────
 
-/* ---------------------- */
-/* GLOBAL ERROR HANDLING  */
-/* ---------------------- */
+let isReady = false;
+let hnswIndex = null;
+let metadata = [];       // [{id, title, url, platform, excerpt}]
+let totalProblems = 0;
+
+const INDEX_PATH = path.join(__dirname, "corpus", "vector-index", "hnsw.index");
+const META_PATH  = path.join(__dirname, "corpus", "vector-index", "metadata.json");
+
+// ─────────────────────────────────────────────
+// Global Error Handling
+// ─────────────────────────────────────────────
 
 process.on("unhandledRejection", (err) => {
   console.error("🔥 UNHANDLED REJECTION:", err);
@@ -30,9 +47,9 @@ process.on("uncaughtException", (err) => {
   console.error("🔥 UNCAUGHT EXCEPTION:", err);
 });
 
-/* ---------------------- */
-/* Middleware */
-/* ---------------------- */
+// ─────────────────────────────────────────────
+// Middleware
+// ─────────────────────────────────────────────
 
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
@@ -46,144 +63,146 @@ app.use((req, res, next) => {
   if (!isReady && req.path === "/search" && req.method === "POST") {
     return res.status(503).json({
       error: "Server is initializing",
-      message: "Building search index... Please wait a few seconds."
+      message: "Loading vector index... Please wait a few seconds."
     });
   }
   next();
 });
 
-/* ---------------------- */
-/* Index Builder */
-/* ---------------------- */
+// ─────────────────────────────────────────────
+// Startup: Load HNSW Index
+// ─────────────────────────────────────────────
 
-async function loadProblemsAndBuildIndex() {
-  console.log("\n--- Loading Pre-built Search Index ---\n");
+async function loadVectorIndex() {
+  console.log("\n--- Loading Semantic Vector Index (V2) ---\n");
 
   try {
-    const dataPath = path.join(__dirname, "corpus", "all-problems.json");
-    const indexPath = path.join(__dirname, "corpus", "prebuilt-index.json");
+    // Load metadata
+    const metaRaw = await fs.readFile(META_PATH, "utf-8");
+    const parsed = JSON.parse(metaRaw);
+    metadata = parsed.metadata;
+    totalProblems = parsed.count;
 
-    // Simultaneously load problems and pre-built index
-    const [problemsData, indexData] = await Promise.all([
-      fs.readFile(dataPath, "utf-8"),
-      fs.readFile(indexPath, "utf-8")
-    ]);
+    // Load HNSW index from binary
+    hnswIndex = new HierarchicalNSW("cosine", EMBEDDING_DIM);
+    hnswIndex.readIndex(INDEX_PATH, totalProblems);
 
-    problems = JSON.parse(problemsData);
-    const parsedIndex = JSON.parse(indexData);
-
-    docVectors = parsedIndex.docVectors;
-    docMagnitudes = parsedIndex.docMagnitudes;
-
-    // Restore TF-IDF state via constructor
-    tfidf = new TfIdf(parsedIndex.tfidfData);
+    // Warm up the embedding model (load weights into memory)
+    console.log("🤖 Warming up embedding model...");
+    await embed("warmup query to pre-load model weights");
 
     isReady = true;
-    console.log(`✅ Loaded ${problems.length} problems and index. Server Ready.\n`);
+    console.log(`\n✅ Ready: ${totalProblems} problems indexed at ${EMBEDDING_DIM} dims`);
+    console.log(`   Model: ${MODEL_DISPLAY_NAME}`);
+    console.log(`   Server: http://localhost:${PORT}\n`);
   } catch (error) {
-    console.error("❌ ERROR loading pre-built index:", error.message);
-    console.log("👉 Please run 'npm run build-index' to generate it.");
+    console.error("❌ ERROR loading vector index:", error.message);
+    console.log("👉 Please run 'npm run build-index' first to generate the HNSW index.");
     process.exit(1);
   }
 }
 
-/* ---------------------- */
-/* Routes */
-/* ---------------------- */
+// ─────────────────────────────────────────────
+// Routes
+// ─────────────────────────────────────────────
 
 app.get("/status", (req, res) => {
   res.json({
     ready: isReady,
-    problemCount: problems.length,
-    timestamp: new Date().toISOString()
+    problemCount: totalProblems,
+    model: MODEL_DISPLAY_NAME,
+    dimensions: EMBEDDING_DIM,
+    indexType: "HNSW (cosine)",
+    version: "2.0.0",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/stats", (req, res) => {
+  if (!isReady) return res.status(503).json({ error: "Not ready" });
+  const platforms = {};
+  for (const m of metadata) {
+    platforms[m.platform] = (platforms[m.platform] || 0) + 1;
+  }
+  res.json({
+    totalProblems,
+    model: MODEL_DISPLAY_NAME,
+    dimensions: EMBEDDING_DIM,
+    indexType: "HNSW",
+    hnswM: 16,
+    hnswEfConstruction: 200,
+    platforms,
   });
 });
 
 app.get("/search", (req, res) => {
   res.status(405).json({
     error: "Method Not Allowed",
-    message: "Use POST with { \"query\": \"your search term\" }"
+    message: 'Use POST with { "query": "your search term" }',
   });
 });
 
-app.post("/search", (req, res) => {
+app.post("/search", async (req, res) => {
+  const queryStart = Date.now();
+
   try {
-    const { query: rawQuery } = req.body;
+    const { query: rawQuery, k = 60 } = req.body;
 
-    if (!rawQuery || typeof rawQuery !== "string") {
-      return res.status(400).json({
-        error: "Query must be a non-empty string"
-      });
+    if (!rawQuery || typeof rawQuery !== "string" || !rawQuery.trim()) {
+      return res.status(400).json({ error: "Query must be a non-empty string" });
     }
 
-    const query = preprocess(rawQuery);
-    const tokens = query.split(" ").filter(Boolean);
+    const query = rawQuery.trim().slice(0, 500); // guard against huge inputs
 
-    if (!tokens.length) {
-      return res.json({ results: [] });
-    }
+    // 1. Embed the query using the same model used at index time
+    const queryVector = await embed(query);
 
-    const termFreq = {};
-    tokens.forEach(t => termFreq[t] = (termFreq[t] || 0) + 1);
+    // 2. HNSW approximate nearest-neighbor search
+    //    ef = search-time exploration factor (higher = better recall, slower)
+    hnswIndex.setEf(Math.max(k * 2, 100));
+    const { neighbors, distances } = hnswIndex.searchKnn(Array.from(queryVector), Math.min(k, totalProblems));
 
-    const queryVector = {};
-    let sumSqQ = 0;
-    const N = tokens.length;
+    // 3. Convert distances to similarity scores
+    //    hnswlib cosine distance = 1 - cosine_similarity
+    //    So: similarity = 1 - distance
+    const results = neighbors.map((idx, i) => {
+      const m = metadata[idx];
+      const similarity = Math.max(0, 1 - distances[i]);
+      return {
+        title: m.title,
+        url: m.url,
+        platform: m.platform,
+        excerpt: m.excerpt,
+        score: similarity.toFixed(4),
+        semanticScore: (similarity * 100).toFixed(1),
+      };
+    }).filter(r => parseFloat(r.score) > 0.1); // filter very weak matches
 
-    Object.entries(termFreq).forEach(([term, count]) => {
-      const tf = count / N;
-      const idf = tfidf.idf(term);
-      const w = tf * idf;
-      queryVector[term] = w;
-      sumSqQ += w * w;
+    const latencyMs = Date.now() - queryStart;
+
+    res.json({
+      results,
+      meta: {
+        query,
+        count: results.length,
+        latencyMs,
+        model: MODEL_DISPLAY_NAME,
+      },
     });
-
-    const queryMag = Math.sqrt(sumSqQ) || 1;
-
-    const scores = problems.map((_, idx) => {
-      const docVec = docVectors[idx];
-      const docMag = docMagnitudes[idx] || 1;
-      let dot = 0;
-
-      for (const [term, wq] of Object.entries(queryVector)) {
-        if (docVec?.[term]) {
-          dot += wq * docVec[term];
-        }
-      }
-
-      return { idx, score: dot / (queryMag * docMag) };
-    });
-
-    const top = scores
-      .filter(s => s.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 60)
-      .map(({ idx, score }) => {
-        const p = problems[idx];
-        const platform =
-          p.url.includes("leetcode.com") ? "LeetCode" :
-          p.url.includes("codeforces.com") ? "Codeforces" :
-          p.url.includes("atcoder.jp") ? "AtCoder" :
-          p.url.includes("cses.fi") ? "CSES" : "Other";
-
-        return { ...p, platform, score: score.toFixed(4) };
-      });
-
-    res.json({ results: top });
 
   } catch (err) {
     console.error("Search error:", err);
-    res.status(500).json({ error: "Search failed" });
+    res.status(500).json({ error: "Search failed", detail: err.message });
   }
 });
 
-/* ---------------------- */
-/* Start Server */
-/* ---------------------- */
+// ─────────────────────────────────────────────
+// Start Server
+// ─────────────────────────────────────────────
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-  loadProblemsAndBuildIndex().catch(err => {
-    console.error("Index startup failure:", err);
+  console.log(`\n🚀 DSA Search V2 starting on http://localhost:${PORT}`);
+  loadVectorIndex().catch(err => {
+    console.error("Startup failure:", err);
   });
 });

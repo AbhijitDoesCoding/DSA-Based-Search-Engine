@@ -1,88 +1,148 @@
-# DSA Search Engine
+# DSA Search Engine V2 — Semantic Search
 
-A high-performance, industrial-style search engine for Data Structures and Algorithms (DSA) problems. Instantly search and filter over 8,000+ problems across multiple competitive programming platforms with a semantic, relevance-first approach.
+> **V2 upgrade:** Replaced TF-IDF with Sentence Transformers + HNSW vector index. The same stack used by Pinecone, Qdrant, and Weaviate under the hood.
 
-## ✨ Features
-- **Fast Search:** Indexed with TF-IDF and ranked using Cosine Similarity for high relevance.
-- **Multi-Platform:** Search problems from **Codeforces**, **LeetCode**, **AtCoder**, and **CSES**.
-- **Developer Tool Aesthetic:** Modern, high-contrast dark theme inspired by professional engineering software.
-- **Smart Filtering:** Dynamic platform filtering and sorting (relevance, title).
-- **History Tracking:** Quick access to your recent searches.
-- **Performance Optimized:** Paginated results for smooth browsing of large result sets (~50ms query time).
+🚀 **Live Demo:** [https://dsa-based-search-engine-zode.onrender.com/](https://dsa-based-search-engine-zode.onrender.com/)
+
+---
+
+## ✨ What's New in V2
+
+| Feature | V1 (TF-IDF) | V2 (Semantic) |
+|---|---|---|
+| **Search Type** | Keyword matching | Meaning-based semantic search |
+| **Model** | None | `all-MiniLM-L6-v2` (384-dim) |
+| **Index** | 30MB JSON | Binary HNSW index |
+| **Search Speed** | O(n) linear scan | O(log n) ANN via HNSW |
+| **Query: "graph traversal"** | Only exact matches | Finds BFS, DFS, pathfinding problems |
+| **API Keys** | Not needed | Not needed (fully local) |
+
+---
 
 ## 🛠️ Tech Stack
+
 - **Backend:** Node.js, Express
-- **Search Logic:** TF-IDF (Natural library), Cosine Similarity
-- **Frontend:** HTML5, CSS3 (Modern Dark), Vanilla JavaScript
-- **Styling:** Custom CSS with CSS Variables, Matte Charcoal background, Grid textures, and industrial orange accents.
+- **Embeddings:** [`@xenova/transformers`](https://github.com/xenova/transformers.js) — `all-MiniLM-L6-v2` (ONNX, runs locally)
+- **Vector Index:** [`hnswlib-node`](https://github.com/yoshoku/hnswlib-node) — HNSW approximate nearest neighbor (same algorithm as Pinecone/Qdrant)
+- **Frontend:** HTML5, Vanilla CSS (glassmorphism dark theme), Vanilla JS
+- **Data:** Scraped from Codeforces, LeetCode, AtCoder, CSES — 8,258+ problems
+
+---
 
 ## 🚀 Getting Started
 
 ### 1. Install Dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Prepare Data (Optional)
-If you have new problem sets, place them in `problem-set/` and run the merge utility:
+> First install downloads `@xenova/transformers` and `hnswlib-node`. Node.js 18+ required.
+
+### 2. Build the Semantic Index
+
 ```bash
-node utils/merge.js
+npm run build-index
 ```
 
-### 3. Run the Server
+This will:
+1. Download `all-MiniLM-L6-v2` model weights (~45MB, one-time, cached locally)
+2. Generate 384-dim embeddings for all 8,258 problems (~10-20 min on CPU)
+3. Build and save the HNSW index to `corpus/vector-index/`
+
+### 3. Start the Server
+
 ```bash
-node index.js
+npm start
 ```
-The server will start at `http://localhost:3000`. It will build the search index on startup (this may take a few seconds).
 
-## 🎯 Why TF–IDF?
+Server will start at `http://localhost:3000`. Ready in ~2-3 seconds (loads the pre-built index).
 
-When you search for “tree,” you’ll get results mentioning “tree” everywhere—even in generic posts. TF–IDF down-weights common words and boosts terms that are important in a particular document but rare across the corpus.
+---
 
-**Example:** In a collection of math problems, “array” appears frequently (low weight), but “quicksort” appears in few documents (high weight).
+## 🧠 How Semantic Search Works
 
-### 🧮 Term Frequency (TF)
-- **Definition:** How often a term appears in a document, normalized by document length.
-- **Formula:** `TF(t,d) = (Number of times term t appears in document d) / (Total terms in d)`.
-- **Example:** If “binary” appears 3 times in a 100-word problem statement, TF = 3/100 = 0.03.
+### Traditional TF-IDF (V1)
+- Represents documents as sparse bags of words
+- `"find shortest path"` only matches documents with those exact words
+- Misses: BFS, Dijkstra, minimum distance problems
 
-### 🌍 Inverse Document Frequency (IDF)
-- **Definition:** How unique or rare a term is across all documents.
-- **Formula:** `IDF(t) = log( (Total number of documents) / (Number of documents containing term t) )`.
-- **Example:** In 1,000 problems, if “dfs” appears in 10 of them, IDF = log(1000/10) ≈ 2.
+### Sentence Embeddings (V2)
+- Converts text into a 384-dimensional dense vector capturing **meaning**
+- `"find shortest path"` → similar vector to `"BFS minimum distance graph traversal"`
+- Understands synonyms, related concepts, paraphrases
 
-### ✖️ Calculating TF–IDF
-- **Formula:** `TF–IDF(t,d) = TF(t,d) × IDF(t)`
-- **Interpretation:** A term gets a high TF–IDF if it’s frequent in one document (high TF) but rare in the corpus (high IDF).
+### The Model: `all-MiniLM-L6-v2`
+- Fine-tuned on **1+ billion** sentence pairs via contrastive learning
+- Produces L2-normalized 384-dim vectors (cosine similarity = dot product)
+- Same model family used in production at Hugging Face, Cohere, and many NLP products
+- **MTEB benchmark** top performer in its size class
 
-## 📚 Resources
+### The Index: HNSW
+```
+M = 16               # graph connectivity per node
+ef_construction = 200 # build quality
+ef_search = 120       # query exploration width
+Space = "cosine"      # normalized vectors → cosine similarity
+```
 
-### Search Engine Logic
-- **TF–IDF on YouTube:** [Watch Tutorial](https://www.youtube.com/watch?v=ATK6fm3cYfI)
-- **Medium Tutorial:** [Read Article](https://medium.com/@abhishekjainindore24/tf-idf-in-nlp-term-frequency-inverse-document-frequency-e05b65932f1d)
+HNSW (Hierarchical Navigable Small World) builds a multi-layer proximity graph.
+Search navigates from coarse to fine layers, finding approximate nearest neighbors
+in `O(log n)` time vs `O(n)` for brute force.
 
-### Scraping & Data
-- **Puppeteer YouTube Tutorial:** [Watch Tutorial](https://www.youtube.com/watch?v=lgyszZhAZOI)
-- **Puppeteer Documentation:** [Visit Site](https://pptr.dev/)
+This is the exact algorithm used internally by:
+- **Pinecone** (switching to Pinecone = replace `hnswlib.searchKnn()` with `index.query()`)
+- **Qdrant** (wraps HNSW with a REST API)
+- **Weaviate** (HNSW as default index)
+- **FAISS** (Facebook's vector library)
 
-# DSA Search Engine
-🚀 **Live Demo:** [https://dsa-based-search-engine-zode.onrender.com/](https://dsa-based-search-engine-zode.onrender.com/)
+---
 
-A high-performance, industrial-style search engine...
+## 📁 Project Structure
 
-## ⚡ Optimization for Deployment
-To host this efficiently on Render's free tier (512MB RAM), the project uses:
-- **Pre-built Indexing:** The TF-IDF vectors are pre-calculated locally to reduce startup memory usage.
-- **Memory Management:** Optimized JSON parsing to handle 8,000+ problem vectors within a limited heap size.
+```
+DSA-Based-Search-Engine/
+├── corpus/
+│   ├── all-problems.json          # 8,258+ merged problems
+│   └── vector-index/
+│       ├── hnsw.index             # binary HNSW index (generated by build-index.js)
+│       └── metadata.json          # problem metadata for result hydration
+├── utils/
+│   ├── embed.js                   # [NEW] singleton transformer embedding utility
+│   └── merge.js                   # merge scraped platform files
+├── build-index.js                 # [V2] generate embeddings + build HNSW index
+├── index.js                       # [V2] Express server — HNSW vector search
+├── index.html                     # [V2] Premium AI-era UI
+├── styles.css                     # [V2] Glassmorphism dark theme
+├── script.js                      # [V2] Frontend — semantic match %, latency display
+└── docs.html                      # [V2] Technical documentation
+```
 
-## 📄 Data Sources
-- **Codeforces**: 9000+ problems
-- **LeetCode**: 3000+ problems
-- **AtCoder**: 1000+ problems
-- **CSES**: 300+ problems (Problem Set)
+---
 
-## 👤 Author / Links
-- **Abhijit Balpande**
-- **GitHub**: [AbhijitDoesCoding](https://github.com/AbhijitDoesCoding)
-- **LinkedIn**: [Abhijit Balpande](https://www.linkedin.com/in/abhijit-balpande/)
-- **Repository**: [DSA Search Engine](https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git)
+## 📊 Data Sources
+
+| Platform | Problems | Scraper |
+|---|---|---|
+| Codeforces | ~5,000 | `scrapeCodeforces.js` |
+| LeetCode | ~3,000 | `scrapeLeetcode.js` (Puppeteer + GraphQL) |
+| AtCoder | ~1,000 | `scrapeAtcoder.js` |
+| CSES | ~300 | `scrapeCses.js` |
+
+---
+
+## 💡 Interview Talking Points
+
+> "I built a semantic search engine over 8,000+ DSA problems using sentence transformers and HNSW.
+> The embedding model is `all-MiniLM-L6-v2` which converts each problem into a 384-dim vector.
+> The vector index uses HNSW — the same algorithm Pinecone and Qdrant wrap under the hood.
+> Migrating from my local `hnswlib` to Pinecone would be a one-line change in the search call."
+
+---
+
+## 👤 Author
+
+**Abhijit Balpande**
+- **GitHub:** [AbhijitDoesCoding](https://github.com/AbhijitDoesCoding)
+- **LinkedIn:** [Abhijit Balpande](https://www.linkedin.com/in/abhijit-balpande/)
+- **Repository:** [DSA Search Engine](https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git)
