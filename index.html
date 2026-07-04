@@ -3,187 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Search V2 — Semantic Problem Discovery</title>
-    <meta name="description" content="Search 8,000+ DSA problems across LeetCode, Codeforces, AtCoder and CSES using semantic AI embeddings. Find problems by concept, not just keyword.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+    <title>DSA Problem Search - Semantic Problem Discovery</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
-    <!-- ───── NAVBAR ───── -->
-    <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <nav class="navbar">
         <div class="nav-container">
             <div class="nav-left">
-                <div class="logo-icon" aria-hidden="true">🧠</div>
-                <div class="logo-text-block">
-                    <span class="logo-text">DSA Search</span>
-                    <span class="logo-tagline">Semantic · Vector · AI</span>
-                </div>
+                <span class="logo-text">DSA Search</span>
+                <span class="logo-tagline">Semantic Problem Search</span>
             </div>
             <div class="nav-right">
                 <a href="docs.html" class="nav-link">Docs</a>
-                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git"
-                   target="_blank" rel="noopener noreferrer" class="github-star">
-                    ⭐ Star on GitHub
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git" target="_blank" class="github-star">
+                    <span>⭐ Star on GitHub</span>
                 </a>
             </div>
         </div>
     </nav>
 
     <div class="container">
-
-        <!-- ───── HERO ───── -->
         <header class="hero">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                AI-Powered · Semantic Search · V2
-            </div>
-            <h1>Find DSA Problems by <span class="accent-text">Meaning</span></h1>
-            <p class="hero-subtext">
-                Search 8,000+ competitive programming problems using
-                sentence embeddings — not just keyword matching.
-                Try <em>"find all paths in a graph"</em> and see the difference.
-            </p>
-            <div class="hero-tech-stack" role="list" aria-label="Technology stack">
-                <span class="tech-chip" role="listitem"><span class="tech-chip-icon">🤖</span> all-MiniLM-L6-v2</span>
-                <span class="tech-chip" role="listitem"><span class="tech-chip-icon">⚡</span> HNSW Index</span>
-                <span class="tech-chip" role="listitem"><span class="tech-chip-icon">📐</span> 384-dim Vectors</span>
-                <span class="tech-chip" role="listitem"><span class="tech-chip-icon">🔍</span> Cosine Similarity</span>
-                <span class="tech-chip" role="listitem"><span class="tech-chip-icon">🌐</span> 4 Platforms</span>
-            </div>
+            <p class="hero-intro">High Performance Competitive Programming Search</p>
+            <h1>Semantic Search for <span class="accent-text">8,258+</span> DSA Problems</h1>
+            <p class="hero-subtext">Powered by Sentence Transformers and Flat Vector Index.</p>
+            <div class="hero-divider"></div>
         </header>
 
-        <!-- ───── SEARCH ───── -->
         <main>
-            <section class="search-section" aria-label="Search">
-                <div class="search-wrapper">
-                    <form class="search-form" id="search-form" role="search">
-                        <span class="search-icon" aria-hidden="true">🔍</span>
-                        <input
-                            type="text"
-                            id="query-input"
-                            class="query-input"
-                            placeholder="e.g. 'shortest path between nodes' or 'memoization top-down'"
-                            autocomplete="off"
-                            spellcheck="false"
-                            aria-label="Search DSA problems"
-                            required
-                        >
-                        <div class="kbd-hint" aria-hidden="true">
-                            Press <kbd>/</kbd> to focus
-                        </div>
-                        <button type="submit" class="primary-btn" id="search-btn">Search</button>
-                    </form>
-                </div>
+            <form class="search-form" id="search-form">
+                <input 
+                    type="text" 
+                    id="query-input" 
+                    class="query-input" 
+                    placeholder="Enter problem name, tag, or topic (e.g. 'Dynamic Programming')" 
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="primary-btn">SEARCH</button>
+            </form>
 
-                <div class="example-queries" id="example-queries" aria-label="Example queries">
-                    <span class="example-label">Try:</span>
-                    <button class="example-chip" data-query="shortest path between nodes" type="button">shortest path between nodes</button>
-                    <button class="example-chip" data-query="count inversions in array" type="button">count inversions in array</button>
-                    <button class="example-chip" data-query="substring with all characters" type="button">substring with all characters</button>
-                    <button class="example-chip" data-query="minimum cost to connect" type="button">minimum cost to connect</button>
-                </div>
-            </section>
-
-            <!-- ───── TOOLBAR ───── -->
-            <div class="toolbar" role="toolbar" aria-label="Filter and sort results">
+            <div class="toolbar">
                 <div class="select-group">
-                    <label for="platform-filter">Platform</label>
-                    <select id="platform-filter" aria-label="Filter by platform">
-                        <option value="all">All Platforms</option>
-                        <option value="LeetCode">LeetCode</option>
-                        <option value="Codeforces">Codeforces</option>
-                        <option value="AtCoder">AtCoder</option>
-                        <option value="CSES">CSES</option>
+                    <label for="platform-filter">PLATFORM</label>
+                    <select id="platform-filter">
+                        <option value="all">ALL PLATFORMS</option>
                     </select>
                 </div>
 
                 <div class="select-group">
-                    <label for="sort-by">Sort By</label>
-                    <select id="sort-by" aria-label="Sort results">
-                        <option value="relevance">Semantic Relevance</option>
-                        <option value="title-asc">Title (A → Z)</option>
-                        <option value="title-desc">Title (Z → A)</option>
+                    <label for="sort-by">SORT BY</label>
+                    <select id="sort-by">
+                        <option value="relevance">RELEVANCE</option>
+                        <option value="title-asc">TITLE (A-Z)</option>
+                        <option value="title-desc">TITLE (Z-A)</option>
                     </select>
                 </div>
             </div>
 
-            <!-- ───── RECENT SEARCHES ───── -->
-            <section class="history-section" aria-label="Recent searches">
-                <div id="recent-searches" class="recent-searches" role="list"></div>
+            <section class="history-section">
+                <div id="recent-searches" class="recent-searches"></div>
             </section>
 
-            <!-- ───── RESULTS META ───── -->
-            <div class="results-meta-bar hidden" id="results-meta-bar">
-                <div id="results-meta" class="results-meta" role="status" aria-live="polite"></div>
-                <div id="latency-badge" class="latency-badge hidden">
-                    ⚡ <span id="latency-val" class="latency-val"></span>ms
-                </div>
+            <div id="results-meta" class="results-meta hidden"></div>
+            
+            <div id="spinner" class="spinner-container hidden">
+                <div class="spinner"></div>
+                <div class="loading-text">SEARCHING INDEX...</div>
             </div>
 
-            <!-- ───── SPINNER ───── -->
-            <div id="spinner" class="spinner-container hidden" role="status" aria-label="Searching...">
-                <div class="spinner" aria-hidden="true"></div>
-                <div class="loading-text">Embedding query...</div>
-            </div>
-
-            <!-- ───── RESULTS ───── -->
-            <div id="results" class="results" role="feed" aria-label="Search results">
+            <div id="results" class="results">
                 <div class="initial-msg">
-                    <span class="initial-icon">🧠</span>
-                    <p>
-                        Semantic search understands <strong>meaning</strong>, not just keywords.<br>
-                        Try searching for a concept instead of an exact problem name.
-                    </p>
+                    <p>Ready to search? Enter a topic or problem name above.</p>
                 </div>
             </div>
 
-            <!-- ───── LOAD MORE ───── -->
             <div class="load-more-container">
-                <button id="load-more-btn" class="secondary-btn hidden" type="button">
-                    Load More Results
-                </button>
+                <button id="load-more-btn" class="secondary-btn hidden">LOAD MORE RESULTS</button>
             </div>
         </main>
-
-        <!-- ───── STATS PANEL ───── -->
-        <section class="stats-panel" aria-label="Engine statistics">
-            <div class="stat-item">
-                <span class="stat-label">Problems Indexed</span>
-                <span class="stat-value">8,258+</span>
-                <span class="stat-sub">CF · LC · AC · CSES</span>
+        
+        <section class="performance-panel">
+            <div class="perf-item">
+                <span class="perf-label">Indexed</span>
+                <span class="perf-value">8,258 Problems</span>
             </div>
-            <div class="stat-item">
-                <span class="stat-label">Embedding Model</span>
-                <span class="stat-value">MiniLM-L6</span>
-                <span class="stat-sub">all-MiniLM-L6-v2</span>
+            <div class="perf-item">
+                <span class="perf-label">Search Time</span>
+                <span class="perf-value">~10ms</span>
             </div>
-            <div class="stat-item">
-                <span class="stat-label">Vector Dimensions</span>
-                <span class="stat-value">384-dim</span>
-                <span class="stat-sub">HNSW cosine index</span>
+            <div class="perf-item">
+                <span class="perf-label">Ranking</span>
+                <span class="perf-value">Cosine Similarity</span>
             </div>
-            <div class="stat-item">
-                <span class="stat-label">Search Method</span>
-                <span class="stat-value">ANN</span>
-                <span class="stat-sub">Approx. Nearest Neighbor</span>
+            <div class="perf-item">
+                <span class="perf-label">Method</span>
+                <span class="perf-value">Vector Index</span>
             </div>
         </section>
 
-        <!-- ───── FOOTER ───── -->
-        <footer class="footer" role="contentinfo">
-            <p>Semantic search engine for competitive programming · Built with Sentence Transformers + HNSW</p>
+        <footer class="footer">
+            <p>Client-side semantic search engine for competitive programming.</p>
             <div class="footer-links">
-                <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener">GitHub</a>
-                <span class="divider">·</span>
-                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener">LinkedIn</a>
-                <span class="divider">·</span>
-                <a href="docs.html">Documentation</a>
-                <span class="divider">·</span>
-                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git" target="_blank" rel="noopener">Repository</a>
+                <a href="https://github.com/AbhijitDoesCoding" target="_blank">GitHub</a>
+                <span class="divider">|</span>
+                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank">LinkedIn</a>
+                <span class="divider">|</span>
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git" target="_blank">Repository</a>
             </div>
         </footer>
-
     </div>
 
     <script src="script.js"></script>
