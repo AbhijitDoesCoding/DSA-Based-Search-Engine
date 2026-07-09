@@ -13,9 +13,16 @@
   --accent: #f97316;
   --accent-hover: #fb923c;
   --accent-active: #ea580c;
+  --accent-1: #818cf8;     /* indigo-400 — docs headings/accents */
+  --accent-2: #a5b4fc;     /* indigo-300 — formula block text */
+  --accent-3: #6366f1;     /* indigo-500 — gradient end */
   --border: #333;
+  --border-accent: rgba(129, 140, 248, 0.3);
+  --score-high: #4ade80;   /* green-400 */
   --shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
   --radius: 4px;
+  --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+  --transition: all 0.2s ease;
 }
 
 /* ============================= */
@@ -102,6 +109,17 @@ body::after {
 }
 
 .nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.logo-text-block {
   display: flex;
   flex-direction: column;
 }
@@ -553,6 +571,47 @@ kbd {
 .recent-chip:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.initial-msg {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid rgba(249, 115, 22, 0.3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .hidden { display: none; }

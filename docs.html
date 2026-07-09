@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DSA Search V2 — Documentation</title>
-    <meta name="description" content="Technical documentation for the DSA Semantic Search Engine V2. Learn about sentence embeddings, HNSW vector indexes, and semantic similarity search.">
+    <meta name="description" content="Technical documentation for the DSA Semantic Search Engine V2. Learn about sentence embeddings, flat vector indexes, and semantic similarity search.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
     <link rel="stylesheet" href="styles.css">
     <style>
@@ -222,7 +222,7 @@
                 V2 Documentation
             </div>
             <h1>How <span class="accent-text">Semantic Search</span> Works</h1>
-            <p>Under the hood: sentence embeddings, HNSW vector indexes, and why this beats TF-IDF for AI roles.</p>
+            <p>Under the hood: sentence embeddings, flat vector indexes, and why this beats TF-IDF for AI roles.</p>
         </header>
 
         <!-- V1 vs V2 -->
@@ -244,8 +244,8 @@
                     <ul>
                         <li>Understands meaning, not words</li>
                         <li>"graph traversal" ≈ "BFS/DFS"</li>
-                        <li>Compact binary HNSW index</li>
-                        <li>Sub-ms ANN search via HNSW</li>
+                        <li>Compact binary Float32Array index</li>
+                        <li>~5-15ms flat cosine search</li>
                         <li>Trained on 1B+ sentence pairs</li>
                     </ul>
                 </div>
@@ -358,8 +358,8 @@
             <div class="pipeline-step">
                 <div class="step-num">2</div>
                 <div class="step-content">
-                    <h4>HNSW Search</h4>
-                    <p><code>index.searchKnn(queryVector, k=60)</code> — returns 60 nearest neighbors with distances in milliseconds.</p>
+                    <h4>Flat Cosine Search</h4>
+                    <p><code>vectorIndex.search(queryVec, k=60)</code> — dot product over all L2-normalized vectors, returns top-60 nearest neighbors in ~5-15ms.</p>
                 </div>
             </div>
             <div class="pipeline-step">
