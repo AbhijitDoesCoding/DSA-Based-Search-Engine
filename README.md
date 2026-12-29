@@ -18,7 +18,7 @@
 
 ## Benchmark (`npm run eval`)
 
-Measured on the **8,258-problem snapshot** across **24 queries** (exact titles, rated tag queries like `"1800 dp trees"`, and conceptual paraphrases). Live index is currently **8,288 problems** (`8,281` enriched, `99.9%`).
+Measured on the **8,258-problem snapshot** across **24 queries** (exact titles, rated tag queries like `"1800 dp trees"`, and conceptual paraphrases). Live index is currently **8,262 English problems** (26 Russian-only CF problems purged, 223 AtCoder `Editorial` titles cleaned).
 
 | Method | Hit@5 | Hit@10 | MRR@10 | Avg Latency |
 |---|---:|---:|---:|---:|
