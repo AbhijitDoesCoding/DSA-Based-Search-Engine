@@ -17,6 +17,7 @@ import { embed, EMBEDDING_DIM, MODEL_DISPLAY_NAME } from "./utils/embed.js";
 import { loadIndex } from "./utils/vectorStore.js";
 import { BM25Index, fuseRRF } from "./utils/bm25.js";
 import { generateRecommendations } from "./utils/recommender.js";
+import { normalizeTag } from "./utils/textClean.js";
 import "dotenv/config";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -97,7 +98,11 @@ function buildStatsCache() {
       difficulties.unrated++;
     }
     if (m.rating != null || (m.tags && m.tags.length > 0)) enrichedCount++;
-    for (const tag of m.tags || []) {
+    const seenDocTags = new Set();
+    for (const rawTag of m.tags || []) {
+      const tag = normalizeTag(rawTag);
+      if (!tag || tag.startsWith("*") || seenDocTags.has(tag)) continue;
+      seenDocTags.add(tag);
       tagCounts[tag] = (tagCounts[tag] || 0) + 1;
     }
   }
@@ -125,8 +130,8 @@ function matchesFilters(meta, { platform, difficulty, tag }) {
   if (platform && platform !== "all" && meta.platform !== platform) return false;
   if (difficulty && difficulty !== "all" && meta.difficulty !== difficulty) return false;
   if (tag && tag !== "all") {
-    const target = tag.toLowerCase();
-    if (!Array.isArray(meta.tags) || !meta.tags.some((t) => t.toLowerCase() === target)) {
+    const target = normalizeTag(tag);
+    if (!Array.isArray(meta.tags) || !meta.tags.some((t) => normalizeTag(t) === target)) {
       return false;
     }
   }

@@ -3,415 +3,293 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Search V2 — Documentation</title>
-    <meta name="description" content="Technical documentation for the DSA Semantic Search Engine V2. Learn about sentence embeddings, flat vector indexes, and semantic similarity search.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+    <title>Docs — DSA Search</title>
+    <meta name="description" content="Architecture documentation for DSA Search V3: BM25 + bge-small-en-v1.5 hybrid search (RRF), cross-platform recommender, and weekly incremental sync.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141414'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23f97316'%3E%2F_%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <style>
         .docs-container {
-            max-width: 800px;
+            max-width: 760px;
             margin: 0 auto;
-            padding: 40px 24px 100px;
-            position: relative;
-            z-index: 1;
+            padding: 36px 20px 64px;
         }
-
         .docs-header {
-            text-align: center;
-            padding: 60px 0 48px;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
             border-bottom: 1px solid var(--border);
-            margin-bottom: 48px;
         }
-
         .docs-header h1 {
-            font-size: clamp(1.8rem, 4vw, 2.8rem);
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
+            margin: 0 0 8px;
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+            font-weight: 600;
+            letter-spacing: -0.025em;
         }
-
         .docs-header p {
-            color: var(--text-secondary);
-            font-size: 1rem;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        .docs-section {
-            margin-bottom: 48px;
-        }
-
-        .docs-section h2 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .docs-section h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--accent-1);
-            margin: 24px 0 10px;
-        }
-
-        .docs-section p {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.8;
-            margin-bottom: 12px;
-        }
-
-        .docs-section ul, .docs-section ol {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.8;
-            padding-left: 20px;
-            margin-bottom: 12px;
-        }
-
-        .docs-section li { margin-bottom: 6px; }
-
-        .formula-block {
-            background: var(--bg-2);
-            border: 1px solid var(--border);
-            border-left: 3px solid var(--accent-1);
-            border-radius: var(--radius);
-            padding: 20px 24px;
-            margin: 16px 0;
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
-            color: var(--accent-2);
-            line-height: 1.7;
-        }
-
-        .pipeline-step {
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-            margin-bottom: 16px;
-        }
-
-        .step-num {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: white;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .step-content h4 {
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .step-content p {
             margin: 0;
-            font-size: 0.82rem;
-        }
-
-        .comparison-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin: 16px 0;
-        }
-
-        .cmp-card {
-            background: var(--bg-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 20px;
-        }
-
-        .cmp-card.new {
-            border-color: var(--border-accent);
-            background: rgba(129, 140, 248, 0.04);
-        }
-
-        .cmp-card h4 {
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 12px;
-            font-family: var(--font-mono);
-        }
-
-        .cmp-card.old h4 { color: var(--text-muted); }
-        .cmp-card.new h4 { color: var(--accent-1); }
-
-        .cmp-card ul {
-            font-size: 0.82rem;
             color: var(--text-secondary);
-            padding-left: 16px;
-            list-style: none;
+            font-size: 0.9rem;
         }
-
-        .cmp-card.new ul li::before { content: "✓ "; color: var(--score-high); }
-        .cmp-card.old ul li::before { content: "✗ "; color: #f87171; }
-
-        .resource-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 18px;
-            background: var(--bg-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            text-decoration: none;
-            color: var(--text-secondary);
+        .docs-section {
+            margin-bottom: 36px;
+        }
+        .docs-section h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .docs-section h3 {
             font-size: 0.85rem;
-            transition: var(--transition);
-            margin-bottom: 8px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin: 20px 0 8px;
         }
-
-        .resource-link:hover {
-            border-color: var(--border-accent);
-            color: var(--accent-1);
-            background: rgba(129, 140, 248, 0.04);
+        .docs-section p,
+        .docs-section li {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.65;
         }
-
-        .resource-icon { font-size: 1.1rem; flex-shrink: 0; }
-
-        @media (max-width: 600px) {
-            .comparison-grid { grid-template-columns: 1fr; }
+        .docs-section ul {
+            padding-left: 18px;
+            margin: 8px 0 12px;
+        }
+        .code-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 2px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin: 12px 0;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text);
+            line-height: 1.65;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .bench-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+        }
+        .bench-table th,
+        .bench-table td {
+            padding: 9px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .bench-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+        }
+        .bench-table td.num,
+        .bench-table th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .bench-table tr.highlight td {
+            color: var(--text);
+        }
+        .bench-table tr.highlight td:first-child {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .step-list {
+            list-style: none;
+            padding: 0 !important;
+            margin: 12px 0;
+        }
+        .step-list li {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .step-idx {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+            flex-shrink: 0;
+            width: 24px;
+        }
+        .step-list strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+        .res-link {
+            display: block;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: color 0.15s ease;
+        }
+        .res-link:hover {
+            color: var(--accent);
+        }
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.82em;
+            color: var(--text);
         }
     </style>
 </head>
 <body>
-
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-left">
-                <div class="logo-icon">🧠</div>
-                <div class="logo-text-block">
-                    <span class="logo-text">DSA Search</span>
-                    <span class="logo-tagline">Semantic · Vector · AI</span>
-                </div>
-            </div>
+            <a href="index.html" class="brand">
+                <span class="brand-mark">/_</span>
+                <span>DSA Search</span>
+            </a>
             <div class="nav-right">
-                <a href="index.html" class="nav-link">← Back to Search</a>
-                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git"
-                   target="_blank" rel="noopener noreferrer" class="github-star">
-                    ⭐ Star on GitHub
-                </a>
+                <a href="index.html" class="nav-link">Search</a>
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener" class="nav-link accent">GitHub</a>
             </div>
         </div>
     </nav>
 
     <div class="docs-container">
-
         <header class="docs-header">
-            <div class="hero-badge" style="display:inline-flex;margin-bottom:20px">
-                <span class="badge-dot"></span>
-                V2 Documentation
-            </div>
-            <h1>How <span class="accent-text">Semantic Search</span> Works</h1>
-            <p>Under the hood: sentence embeddings, flat vector indexes, and why this beats TF-IDF for AI roles.</p>
+            <h1>Architecture <span class="accent-text">Docs</span></h1>
+            <p>Hybrid BM25 + bge-small-en-v1.5 retrieval, cross-platform recommendations, and weekly incremental indexing.</p>
         </header>
 
-        <!-- V1 vs V2 -->
         <section class="docs-section">
-            <h2>🔄 V1 vs V2: What Changed</h2>
-            <div class="comparison-grid">
-                <div class="cmp-card old">
-                    <h4>V1 — TF-IDF</h4>
-                    <ul>
-                        <li>Keyword matching only</li>
-                        <li>"graph" ≠ "network traversal"</li>
-                        <li>30MB JSON index in memory</li>
-                        <li>O(n) linear scan per query</li>
-                        <li>No semantic understanding</li>
-                    </ul>
-                </div>
-                <div class="cmp-card new">
-                    <h4>V2 — Semantic Vectors</h4>
-                    <ul>
-                        <li>Understands meaning, not words</li>
-                        <li>"graph traversal" ≈ "BFS/DFS"</li>
-                        <li>Compact binary Float32Array index</li>
-                        <li>~5-15ms flat cosine search</li>
-                        <li>Trained on 1B+ sentence pairs</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Embedding Model -->
-        <section class="docs-section">
-            <h2>🤖 The Embedding Model</h2>
+            <h2>Retrieval Stack</h2>
             <p>
-                We use <strong>all-MiniLM-L6-v2</strong>, a sentence transformer from the
-                Sentence-BERT family trained on over 1 billion sentence pairs. It converts any
-                text into a 384-dimensional dense vector where <em>semantically similar texts
-                produce similar vectors</em>.
+                Pure keyword search misses paraphrases. Pure vector search misses exact titles and rated tag queries like <code>1800 dp trees</code>.
+                DSA Search runs both in parallel and merges rankings with <strong>Reciprocal Rank Fusion (RRF)</strong>.
             </p>
-            <div class="formula-block">
-                embed("find shortest path") → [0.12, -0.34, 0.89, ..., 0.22]  (384 floats)<br>
-                embed("BFS to find minimum distance") → [0.14, -0.31, 0.91, ..., 0.19]  (384 floats)<br><br>
-                cosine_similarity(v1, v2) ≈ 0.87  →  High semantic match ✓
-            </div>
-            <p>
-                The model runs locally via <code>@xenova/transformers</code> (ONNX runtime in
-                Node.js) — no API key, no network call at query time. First run downloads the
-                quantized model (~45MB). All embeddings are pre-computed at index build time.
-            </p>
+            <div class="code-block">query -> embed(QUERY_PREFIX + q)    // bge-small-en-v1.5, CLS, 384-dim
+      -> VectorIndex.scoreAll(qVec)   // dot product on Float32Array
+      -> BM25Index.search(q)          // title 3x, tags 2.2x, rating 1.5x
+      -> fuseRRF(vecHits, bm25Hits)   // sum(weight / (60 + rank(d)))</div>
         </section>
 
-        <!-- Vector Index -->
         <section class="docs-section">
-            <h2>⚡ The Vector Index (Flat + Typed Arrays)</h2>
-            <p>
-                V2 uses a <strong>pure-JavaScript flat vector index</strong> backed by a compact
-                binary <code>Float32Array</code> file. All 8,258 embedding vectors are packed
-                contiguously in memory — making cosine search extremely cache-friendly.
-            </p>
-            <h3>How Search Works</h3>
-            <div class="formula-block">
-                // All stored vectors are L2-normalized at build time<br>
-                // → dot product = cosine similarity (no division needed at query time)<br><br>
-                for each stored vector v_i:<br>
-                &nbsp;&nbsp;score[i] = dot(queryVec, v_i)   // = cosine_similarity<br>
-                return top-k by score
-            </div>
-            <h3>Performance</h3>
-            <p>
-                For 8,258 vectors × 384 dims: ~3.2M float multiplications per query.
-                V8's JIT compiler aggressively optimizes typed array loops — typical query
-                time is <strong>5-15ms</strong> including embedding the query.
-                The dot product loop is manually unrolled by 4 for better instruction-level parallelism.
-            </p>
-            <h3>Production Upgrade Path</h3>
-            <p>
-                At 100k+ vectors, swap the flat index for HNSW (the algorithm used by
-                Pinecone, Qdrant, Weaviate). The embedding model and scoring logic stay identical —
-                only the <code>vectorIndex.search()</code> call changes:
-            </p>
-            <div class="formula-block">
-                // Current (flat, pure JS):<br>
-                const hits = vectorIndex.search(queryVec, k);<br><br>
-                // Pinecone (managed, API):<br>
-                const hits = await index.query({ vector: queryVec, topK: k });<br><br>
-                // Qdrant (self-hosted):<br>
-                const hits = await client.search(collection, { vector: queryVec, limit: k });
-            </div>
+            <h2>Benchmark (eval.js)</h2>
+            <p>Measured on 8,258 indexed problems across 24 queries (exact titles, rated tag queries, and conceptual paraphrases).</p>
+            <table class="bench-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th class="num">Hit@5</th>
+                        <th class="num">Hit@10</th>
+                        <th class="num">MRR@10</th>
+                        <th class="num">Latency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>BM25 (Keyword)</td>
+                        <td class="num">95.8%</td>
+                        <td class="num">100.0%</td>
+                        <td class="num">0.796</td>
+                        <td class="num">0.7ms</td>
+                    </tr>
+                    <tr>
+                        <td>Vector (all-MiniLM-L6-v2)</td>
+                        <td class="num">79.2%</td>
+                        <td class="num">83.3%</td>
+                        <td class="num">0.674</td>
+                        <td class="num">15.3ms</td>
+                    </tr>
+                    <tr>
+                        <td>Vector (bge-small-en-v1.5)</td>
+                        <td class="num">95.8%</td>
+                        <td class="num">95.8%</td>
+                        <td class="num">0.906</td>
+                        <td class="num">12.5ms</td>
+                    </tr>
+                    <tr>
+                        <td>Hybrid (BM25 + MiniLM RRF)</td>
+                        <td class="num">91.7%</td>
+                        <td class="num">100.0%</td>
+                        <td class="num">0.815</td>
+                        <td class="num">0.1ms fuse</td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>Hybrid (BM25 + BGE-small RRF)</td>
+                        <td class="num">95.8%</td>
+                        <td class="num">100.0%</td>
+                        <td class="num">0.856</td>
+                        <td class="num">0.1ms fuse</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
-
-        <!-- Pipeline -->
         <section class="docs-section">
-            <h2>🔧 System Pipeline</h2>
+            <h2>Embeddings &amp; Vector Store</h2>
+            <p>
+                Documents are embedded locally with <code>Xenova/bge-small-en-v1.5</code> (quantized ONNX, 384-dim, CLS pooling, L2-normalized) via <code>@xenova/transformers</code>.
+                Vectors are packed into a single contiguous binary <code>Float32Array</code> file (<code>corpus/vector-index/vectors.bin</code>) with an 8-byte header (<code>dim</code>, <code>count</code>).
+            </p>
+            <div class="code-block">// Dot product on L2-normalized vectors equals cosine similarity
+dot = sum(queryVec[j] * vectors[offset + j])   // 4x loop-unrolled
 
-            <h3>Build Time (run once)</h3>
-            <div class="pipeline-step">
-                <div class="step-num">1</div>
-                <div class="step-content">
-                    <h4>Load Corpus</h4>
-                    <p>Read all-problems.json — 8,258 problems with title + description from 4 platforms.</p>
-                </div>
-            </div>
-            <div class="pipeline-step">
-                <div class="step-num">2</div>
-                <div class="step-content">
-                    <h4>Build Embedding Text</h4>
-                    <p>For each problem: <code>"title title description"</code> (title repeated 2× for boosting). Strip HTML from LeetCode descriptions.</p>
-                </div>
-            </div>
-            <div class="pipeline-step">
-                <div class="step-num">3</div>
-                <div class="step-content">
-                    <h4>Generate Embeddings</h4>
-                    <p>Batch through all-MiniLM-L6-v2. Each problem becomes a 384-dim float32 vector. Mean pooling over token embeddings, L2 normalized.</p>
-                </div>
-            </div>
-            <div class="pipeline-step">
-                <div class="step-num">4</div>
-                <div class="step-content">
-                    <h4>Save Vector Index</h4>
-                    <p>Pack all Float32 vectors into a single compact binary file + metadata.json. Zero-copy memory mapping at load time.</p>
-                </div>
-            </div>
-
-            <h3>Query Time (every search)</h3>
-            <div class="pipeline-step">
-                <div class="step-num">1</div>
-                <div class="step-content">
-                    <h4>Embed Query</h4>
-                    <p>User's query → same all-MiniLM-L6-v2 model → 384-dim vector. Model is cached in memory after first call.</p>
-                </div>
-            </div>
-            <div class="pipeline-step">
-                <div class="step-num">2</div>
-                <div class="step-content">
-                    <h4>Flat Cosine Search</h4>
-                    <p><code>vectorIndex.search(queryVec, k=60)</code> — dot product over all L2-normalized vectors, returns top-60 nearest neighbors in ~5-15ms.</p>
-                </div>
-            </div>
-            <div class="pipeline-step">
-                <div class="step-num">3</div>
-                <div class="step-content">
-                    <h4>Score &amp; Return</h4>
-                    <p>Convert cosine distance → similarity: <code>score = 1 - distance</code>. Return ranked results with platform, excerpt, and match percentage.</p>
-                </div>
-            </div>
+// Find Similar reuses stored vector directly (zero embedding cost)
+vectorIndex.searchSimilar(targetIdx, k)</div>
+            <p>
+                For 100k+ vectors, swap <code>vectorIndex.search()</code> for an HNSW index (Pinecone, Qdrant, Weaviate, or FAISS) with no change to the embedding model or fusion layer.
+            </p>
         </section>
 
-        <!-- Resources -->
         <section class="docs-section">
-            <h2>📚 Resources</h2>
-
-            <a href="https://www.sbert.net/" target="_blank" rel="noopener" class="resource-link">
-                <span class="resource-icon">📄</span>
-                Sentence-BERT (SBERT) — Official Documentation
-            </a>
-            <a href="https://arxiv.org/abs/2108.08787" target="_blank" rel="noopener" class="resource-link">
-                <span class="resource-icon">📄</span>
-                "Efficient Natural Language Response Suggestion" (all-MiniLM paper)
-            </a>
-            <a href="https://arxiv.org/abs/1603.09320" target="_blank" rel="noopener" class="resource-link">
-                <span class="resource-icon">📄</span>
-                HNSW Paper: "Efficient and Robust ANN Search" (Malkov &amp; Yashunin, 2016)
-            </a>
-            <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener" class="resource-link">
-                <span class="resource-icon">🤗</span>
-                all-MiniLM-L6-v2 on Hugging Face Hub
-            </a>
-            <a href="https://www.pinecone.io/learn/series/faiss/hnsw/" target="_blank" rel="noopener" class="resource-link">
-                <span class="resource-icon">⚡</span>
-                Pinecone: Understanding HNSW (with visualizations)
-            </a>
+            <h2>Cross-Platform Recommender</h2>
+            <p>
+                <code>POST /recommend</code> accepts any combination of public handles and isolates each API call with timeouts so partial failures degrade gracefully.
+            </p>
+            <ul class="step-list">
+                <li><span class="step-idx">01</span><span><strong>Codeforces</strong> — official public API (rating, full solved history, exact tags).</span></li>
+                <li><span class="step-idx">02</span><span><strong>AtCoder</strong> — Kenkoooo public API (AC history + difficulty models).</span></li>
+                <li><span class="step-idx">03</span><span><strong>LeetCode</strong> — public GraphQL (Easy/Medium/Hard counts, topic counts, 20 recent ACs).</span></li>
+                <li><span class="step-idx">04</span><span><strong>Scoring &amp; diversity</strong> — maps ratings to one scale (800–3500), targets <code>rating + 50</code> to <code>+350</code>, boosts under-practiced tags, and rejects near-duplicates using <code>vectors.bin</code> cosine similarity.</span></li>
+            </ul>
         </section>
 
-        <!-- Author -->
         <section class="docs-section">
-            <h2>👤 Author</h2>
-            <p>Built by <strong>Abhijit Balpande</strong>. V1 used TF-IDF for a strong CS fundamentals foundation. V2 modernizes to production AI search patterns used in real ML engineering roles.</p>
-            <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-                <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener" class="resource-link" style="flex:1;min-width:160px">
-                    <span class="resource-icon">💻</span> GitHub
-                </a>
-                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener" class="resource-link" style="flex:1;min-width:160px">
-                    <span class="resource-icon">🔗</span> LinkedIn
-                </a>
-            </div>
+            <h2>API &amp; Automation</h2>
+            <div class="code-block">POST /search     { query, mode, platform, difficulty, tag, k }
+POST /similar    { url | id, k }
+POST /recommend  { codeforces, leetcode, atcoder, count }
+GET  /stats      live counts, difficulties, topTags, lastUpdated
+GET  /facets     filter options
+GET  /status     health check + version</div>
+            <p>
+                A weekly GitHub Actions workflow (<code>.github/workflows/sync-problems.yml</code>) runs delta-only scrapers with failure circuit breakers, calls <code>node build-index.js --incremental</code> to embed only new URLs, refreshes metadata via <code>utils/enrichMetadata.js</code>, and commits back to <code>main</code>.
+            </p>
         </section>
 
+        <section class="docs-section">
+            <h2>References</h2>
+            <a class="res-link" href="https://huggingface.co/BAAI/bge-small-en-v1.5" target="_blank" rel="noopener">BAAI/bge-small-en-v1.5 on Hugging Face</a>
+            <a class="res-link" href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf" target="_blank" rel="noopener">Reciprocal Rank Fusion (Cormack, Clarke, Buettcher)</a>
+            <a class="res-link" href="https://arxiv.org/abs/1603.09320" target="_blank" rel="noopener">HNSW: Efficient and Robust ANN Search (Malkov &amp; Yashunin, 2016)</a>
+        </section>
+
+        <footer class="footer">
+            <span>Built by Abhijit Balpande</span>
+            <div class="footer-links">
+                <a href="index.html">Search</a>
+                <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+        </footer>
     </div>
-
 </body>
 </html>

@@ -1,10 +1,5 @@
 // ─────────────────────────────────────────────
-// DSA Search V3 Client
-//   - Hybrid Search (BM25 + Dense Vector RRF)
-//   - Platform / Difficulty / Tag filters
-//   - Zero-cost "Find Similar Problems"
-//   - Multi-Profile Cross-Platform Recommender
-//   - Live /stats + /facets hydration
+// DSA Search Client (V3.1 — Clean Industrial UI)
 // ─────────────────────────────────────────────
 
 const searchForm = document.getElementById("search-form");
@@ -15,10 +10,10 @@ const difficultyFilter = document.getElementById("difficulty-filter");
 const tagFilter = document.getElementById("tag-filter");
 const sortBy = document.getElementById("sort-by");
 
+const chipRow = document.getElementById("chip-row");
 const resultsDiv = document.getElementById("results");
 const resultsMeta = document.getElementById("results-meta");
 const spinner = document.getElementById("spinner");
-const recentSearchesDiv = document.getElementById("recent-searches");
 const loadMoreBtn = document.getElementById("load-more-btn");
 const similarBanner = document.getElementById("similar-banner");
 const similarSourceTitle = document.getElementById("similar-source-title");
@@ -30,15 +25,23 @@ const recError = document.getElementById("rec-error");
 const recWarnings = document.getElementById("rec-warnings");
 const recProfileOutput = document.getElementById("rec-profile-output");
 const recResults = document.getElementById("rec-results");
+const footerStats = document.getElementById("footer-stats");
 
 const HISTORY_KEY = "dsa_search_history_v3";
 const RESULTS_PER_PAGE = 15;
+const EXAMPLE_QUERIES = [
+  "1800 dp trees",
+  "sliding window maximum",
+  "shortest path weighted graph",
+  "lowest common ancestor",
+];
 
 let allResults = [];
 let lastSearchBackup = null;
 let currentPage = 1;
 let lastMeta = null;
 let similarActive = false;
+let indexSummaryText = "BM25 + bge-small-en-v1.5 (RRF)";
 
 function escapeHtml(text = "") {
   const div = document.createElement("div");
@@ -46,28 +49,36 @@ function escapeHtml(text = "") {
   return div.innerHTML;
 }
 
-function getPlatformLogo(platform = "") {
+function getPlatformCode(platform = "") {
   const p = platform.toLowerCase();
-  if (p.includes("leetcode")) return "leetcode.png";
-  if (p.includes("codeforces")) return "codeforces.png";
-  if (p.includes("cses")) return "cses.png";
-  if (p.includes("atcoder")) return "atcoder.jpeg";
-  return "codeforces.png";
+  if (p.includes("codeforces")) return "CF";
+  if (p.includes("leetcode")) return "LC";
+  if (p.includes("atcoder")) return "AC";
+  if (p.includes("cses")) return "CS";
+  return "??";
 }
 
 function formatDateShort(iso) {
-  if (!iso) return "Local";
+  if (!iso) return "";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Local";
+  if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function updateFooter(latencyLabel = null) {
+  footerStats.textContent = latencyLabel
+    ? `${indexSummaryText} · last: ${latencyLabel}`
+    : indexSummaryText;
 }
 
 // ─────────────────────────────────────────────
 // Tabs
 // ─────────────────────────────────────────────
 
+const tabButtons = [...document.querySelectorAll(".mode-tab")];
+
 function switchTab(tabName) {
-  document.querySelectorAll(".mode-tab").forEach((btn) => {
+  tabButtons.forEach((btn) => {
     const active = btn.dataset.tab === tabName;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", active ? "true" : "false");
@@ -76,8 +87,16 @@ function switchTab(tabName) {
   document.getElementById("tab-foryou").classList.toggle("hidden", tabName !== "foryou");
 }
 
-document.querySelectorAll(".mode-tab").forEach((btn) => {
+tabButtons.forEach((btn, i) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = tabButtons[(i + (e.key === "ArrowRight" ? 1 : -1) + tabButtons.length) % tabButtons.length];
+      next.focus();
+      switchTab(next.dataset.tab);
+    }
+  });
 });
 
 // ─────────────────────────────────────────────
@@ -93,28 +112,24 @@ async function loadStatsAndFacets() {
 
     if (statsRes.ok) {
       const stats = await statsRes.json();
-      document.getElementById("hero-count").textContent = `${stats.totalProblems.toLocaleString()}+`;
-      document.getElementById("stat-total").textContent = `${stats.totalProblems.toLocaleString()} Problems`;
-      document.getElementById("stat-updated").textContent = formatDateShort(stats.lastUpdated);
-      const pct = stats.totalProblems
-        ? Math.round((stats.enrichedProblems / stats.totalProblems) * 100)
-        : 0;
-      document.getElementById("hero-sync-badge").textContent =
-        `Hybrid BM25 + Vector RRF · ${pct}% Tagged & Rated`;
+      document.getElementById("hero-count").textContent = stats.totalProblems.toLocaleString();
+      const synced = formatDateShort(stats.lastUpdated);
+      indexSummaryText = `${stats.totalProblems.toLocaleString()} indexed · ${stats.model}${synced ? ` · synced ${synced}` : ""}`;
+      updateFooter();
     }
 
     if (facetsRes.ok) {
       const facets = await facetsRes.json();
       platformFilter.innerHTML =
-        `<option value="all">ALL PLATFORMS</option>` +
+        `<option value="all">All</option>` +
         facets.platforms
-          .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p).toUpperCase()}</option>`)
+          .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
           .join("");
 
       tagFilter.innerHTML =
-        `<option value="all">ALL TAGS</option>` +
+        `<option value="all">All</option>` +
         facets.tags
-          .map((t) => `<option value="${escapeHtml(t.tag)}">${escapeHtml(t.tag).toUpperCase()} (${t.count})</option>`)
+          .map((t) => `<option value="${escapeHtml(t.tag)}">${escapeHtml(t.tag)} (${t.count})</option>`)
           .join("");
     }
   } catch (err) {
@@ -123,15 +138,8 @@ async function loadStatsAndFacets() {
 }
 
 // ─────────────────────────────────────────────
-// History Management
+// Single Chip Row (RECENT when present, else TRY)
 // ─────────────────────────────────────────────
-
-function saveToHistory(query) {
-  let history = getHistory();
-  history = [query, ...history.filter((q) => q !== query)].slice(0, 6);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-  renderHistory();
-}
 
 function getHistory() {
   try {
@@ -142,75 +150,75 @@ function getHistory() {
   }
 }
 
-function renderHistory() {
+function saveToHistory(query) {
+  const history = [query, ...getHistory().filter((q) => q !== query)].slice(0, 5);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  renderChipRow();
+}
+
+function renderChipRow() {
   const history = getHistory();
-  if (history.length === 0) {
-    recentSearchesDiv.innerHTML = "";
-    return;
-  }
-  recentSearchesDiv.innerHTML =
-    `<span class="examples-label">RECENT:</span>` +
-    history
-      .map((q) => `<button type="button" class="recent-chip" data-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+  const isRecent = history.length > 0;
+  const items = isRecent ? history : EXAMPLE_QUERIES;
+  chipRow.innerHTML =
+    `<span class="chip-label">${isRecent ? "Recent:" : "Try:"}</span>` +
+    items
+      .map((q) => `<button type="button" class="text-chip" data-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
       .join("");
 }
 
 // ─────────────────────────────────────────────
-// Card Renderer
+// Clean 3-Level Card Renderer
 // ─────────────────────────────────────────────
 
-function renderProblemCard(p, { reason = null, showScore = true } = {}) {
-  const diffClass = p.difficulty ? `diff-${p.difficulty.toLowerCase()}` : "diff-unrated";
-  const diffText = p.rating
-    ? `${p.difficulty ? p.difficulty.toUpperCase() + " · " : ""}${p.rating}`
+function renderProblemCard(p, { reason = null, showMetaScore = true } = {}) {
+  const code = getPlatformCode(p.platform);
+  const ratingLabel = p.rating
+    ? String(p.rating)
     : p.difficulty
-      ? p.difficulty.toUpperCase()
-      : null;
+      ? p.difficulty
+      : "";
+  const isHard = p.difficulty === "hard";
 
-  const sourceBadge = p.matchSource === "both"
-    ? `<span class="match-pill match-both">HYBRID</span>`
-    : p.matchSource === "keyword"
-      ? `<span class="match-pill match-kw">BM25</span>`
-      : p.matchSource === "semantic"
-        ? `<span class="match-pill match-sem">VECTOR</span>`
-        : "";
-
-  const tagsHtml = (p.tags || []).slice(0, 5)
-    .map((t) => `<button type="button" class="tag-chip" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`)
+  const tags = (p.tags || []).slice(0, 4);
+  const tagsHtml = tags
+    .map((t) => `<button type="button" class="tag-link" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
     .join("");
 
-  const extraMeta = [];
-  if (p.acRate != null) extraMeta.push(`${p.acRate}% AC`);
-  if (p.solvedCount != null) extraMeta.push(`${p.solvedCount.toLocaleString()} solved`);
+  const metaParts = [p.platform];
+  if (p.acRate != null) metaParts.push(`${p.acRate}% AC`);
+  else if (p.solvedCount != null) metaParts.push(`${p.solvedCount.toLocaleString()} solved`);
+
+  if (showMetaScore) {
+    if (p.matchSource === "both") {
+      metaParts.push(`<span class="meta-source">hybrid</span>`);
+    } else if (p.matchSource === "keyword") {
+      metaParts.push(`bm25`);
+    } else if (p.matchSource === "semantic" && p.vectorScore) {
+      metaParts.push(`${escapeHtml(p.vectorScore)}%`);
+    } else if (similarActive && p.semanticScore) {
+      metaParts.push(`${escapeHtml(p.semanticScore)}%`);
+    }
+  }
 
   return `
     <article class="card">
-      <div class="card-header">
-        <div class="card-title-row">
-          <img src="assets/logos/${getPlatformLogo(p.platform)}" alt="${escapeHtml(p.platform)}" class="platform-logo">
+      <div class="card-top">
+        <div class="card-title-group">
+          <span class="plat-code" title="${escapeHtml(p.platform)}">${code}</span>
           <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="card-title">
             ${escapeHtml(p.title)}
           </a>
         </div>
-        <div class="card-badges">
-          ${diffText ? `<span class="diff-badge ${diffClass}">${escapeHtml(diffText)}</span>` : ""}
-          ${sourceBadge}
+        <div class="card-right">
+          ${ratingLabel ? `<span class="rating-mono ${isHard ? "is-hard" : ""}">${escapeHtml(ratingLabel)}</span>` : ""}
+          <button type="button" class="similar-btn" data-url="${escapeHtml(p.url)}" data-id="${p.id ?? ""}">Similar</button>
         </div>
       </div>
-
-      ${reason ? `<div class="reason-banner">💡 ${escapeHtml(reason)}</div>` : ""}
-      ${p.excerpt ? `<p class="card-excerpt">${escapeHtml(p.excerpt)}</p>` : ""}
-
-      ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
-
-      <div class="card-footer">
-        <div class="platform-tag">
-          <span>Source: <strong>${escapeHtml(p.platform)}</strong>${extraMeta.length ? ` · ${extraMeta.join(" · ")}` : ""}</span>
-          ${showScore && p.semanticScore ? `<span class="score-tag">${escapeHtml(p.semanticScore)}% Match</span>` : ""}
-        </div>
-        <button type="button" class="similar-btn" data-url="${escapeHtml(p.url)}" data-id="${p.id ?? ""}">
-          ⇄ Find Similar
-        </button>
+      ${reason ? `<p class="card-reason">${escapeHtml(reason)}</p>` : (p.excerpt ? `<p class="card-excerpt">${escapeHtml(p.excerpt)}</p>` : "")}
+      <div class="card-meta">
+        <div class="card-tags">${tagsHtml}</div>
+        <div class="meta-right">${metaParts.join(" · ")}</div>
       </div>
     </article>
   `;
@@ -231,7 +239,9 @@ function renderResults() {
 
   const tVal = tagFilter.value;
   if (tVal !== "all") {
-    filtered = filtered.filter((r) => (r.tags || []).some((t) => t.toLowerCase() === tVal.toLowerCase()));
+    filtered = filtered.filter((r) =>
+      (r.tags || []).some((t) => t.toLowerCase() === tVal.toLowerCase())
+    );
   }
 
   const sVal = sortBy.value;
@@ -249,17 +259,17 @@ function renderResults() {
   const visibleCount = Math.min(currentPage * RESULTS_PER_PAGE, totalCount);
   const pageItems = filtered.slice(0, visibleCount);
 
+  const modeLabel = similarActive ? "vector neighbors" : (lastMeta?.mode || "hybrid");
+  const latLabel = lastMeta?.latencyMs != null ? `${lastMeta.latencyMs}ms` : "";
   resultsMeta.classList.remove("hidden");
-  const latStr = lastMeta?.latencyMs != null ? ` · ${lastMeta.latencyMs}ms` : "";
-  const modeStr = similarActive
-    ? " · Vector Neighbors"
-    : lastMeta?.mode ? ` · ${lastMeta.mode.toUpperCase()}` : "";
-  resultsMeta.textContent = `Showing ${visibleCount} of ${totalCount} matching problems${modeStr}${latStr}`;
+  resultsMeta.innerHTML =
+    `<span>${visibleCount} of ${totalCount} results</span>` +
+    `<span>${escapeHtml(modeLabel)}${latLabel ? ` · ${latLabel}` : ""}</span>`;
 
   loadMoreBtn.classList.toggle("hidden", visibleCount >= totalCount);
 
   if (totalCount === 0) {
-    resultsDiv.innerHTML = `<div class="initial-msg">No problems match the current filters. Try widening difficulty or topic tag.</div>`;
+    resultsDiv.innerHTML = `<div class="initial-msg">No problems match these filters. Try resetting difficulty or topic.</div>`;
     return;
   }
 
@@ -267,7 +277,7 @@ function renderResults() {
 }
 
 // ─────────────────────────────────────────────
-// Execute Search & Similar Requests
+// API Calls: Search & Similar
 // ─────────────────────────────────────────────
 
 async function runSearch(query) {
@@ -296,7 +306,7 @@ async function runSearch(query) {
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
-      throw new Error(errData.error || errData.message || `Server error: ${response.status}`);
+      throw new Error(errData.error || errData.message || `HTTP ${response.status}`);
     }
 
     const data = await response.json();
@@ -304,29 +314,34 @@ async function runSearch(query) {
     lastMeta = data.meta || null;
     currentPage = 1;
 
-    if (lastMeta?.latencyMs != null) {
-      document.getElementById("stat-latency").textContent = `${lastMeta.latencyMs}ms`;
-    }
-
+    if (lastMeta?.latencyMs != null) updateFooter(`${lastMeta.latencyMs}ms`);
     renderResults();
   } catch (err) {
-    console.error("Search failed:", err);
-    resultsDiv.innerHTML = `<div class="rec-error">⚠️ ${escapeHtml(err.message)}</div>`;
+    resultsDiv.innerHTML = `<div class="status-msg">Error: ${escapeHtml(err.message)}</div>`;
   } finally {
     spinner.classList.add("hidden");
   }
 }
 
 async function runFindSimilar({ url, id }) {
+  if (!similarActive) {
+    lastSearchBackup = {
+      query: queryInput.value,
+      allResults,
+      lastMeta,
+      currentPage,
+      platform: platformFilter.value,
+      difficulty: difficultyFilter.value,
+      tag: tagFilter.value,
+      sort: sortBy.value,
+    };
+  }
+
   switchTab("search");
   spinner.classList.remove("hidden");
   resultsDiv.innerHTML = "";
   resultsMeta.classList.add("hidden");
   loadMoreBtn.classList.add("hidden");
-
-  if (!similarActive) {
-    lastSearchBackup = { allResults, lastMeta, currentPage };
-  }
 
   try {
     const body = url ? { url, k: 18 } : { id: Number(id), k: 18 };
@@ -338,32 +353,28 @@ async function runFindSimilar({ url, id }) {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "Could not find similar problems");
+      throw new Error(err.error || "Could not load similar problems");
     }
 
     const data = await res.json();
     similarActive = true;
-    similarSourceTitle.textContent = `${data.source.title} (${data.source.platform}${data.source.rating ? ` · ${data.source.rating}` : ""})`;
+    similarSourceTitle.textContent = `${data.source.title}${data.source.rating ? ` (${data.source.rating})` : ""}`;
     similarBanner.classList.remove("hidden");
 
     allResults = data.results || [];
     lastMeta = { latencyMs: data.meta?.latencyMs, mode: "similar" };
     currentPage = 1;
 
-    // Reset filters so cross-platform similar problems shine
     platformFilter.value = "all";
     difficultyFilter.value = "all";
     tagFilter.value = "all";
     sortBy.value = "relevance";
 
-    if (lastMeta?.latencyMs != null) {
-      document.getElementById("stat-latency").textContent = `${lastMeta.latencyMs}ms`;
-    }
-
+    if (lastMeta?.latencyMs != null) updateFooter(`${lastMeta.latencyMs}ms`);
     renderResults();
-    window.scrollTo({ top: 200, behavior: "smooth" });
+    similarBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (err) {
-    resultsDiv.innerHTML = `<div class="rec-error">⚠️ ${escapeHtml(err.message)}</div>`;
+    resultsDiv.innerHTML = `<div class="status-msg">Error: ${escapeHtml(err.message)}</div>`;
   } finally {
     spinner.classList.add("hidden");
   }
@@ -402,77 +413,65 @@ recForm.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(data.error || "Recommendation failed");
 
     if (data.warnings?.length) {
-      recWarnings.textContent = `Heads up — partial fetch: ${data.warnings.join(" | ")}`;
+      recWarnings.textContent = `Partial data: ${data.warnings.join(" · ")}`;
       recWarnings.classList.remove("hidden");
     }
 
     const prof = data.profile;
-    const platformCards = prof.connectedPlatforms
-      .map((cp) => `
-        <div class="connected-card">
-          <div class="connected-top">
-            <img src="assets/logos/${getPlatformLogo(cp.platform)}" alt="" class="platform-logo">
-            <strong>${escapeHtml(cp.platform)}</strong>
-            <span class="handle-muted">@${escapeHtml(cp.handle)}</span>
-          </div>
-          <div class="connected-stats">
-            <span>Est. Rating: <strong>${cp.rating}</strong></span>
-            <span>Solved: <strong>${cp.solvedCount}</strong></span>
-          </div>
-          ${cp.breakdown ? `<div class="lc-split">E: ${cp.breakdown.easy} · M: ${cp.breakdown.medium} · H: ${cp.breakdown.hard}</div>` : ""}
-        </div>
-      `)
+    const connectedLine = prof.connectedPlatforms
+      .map((cp) => {
+        const extra = cp.breakdown
+          ? ` (E${cp.breakdown.easy}/M${cp.breakdown.medium}/H${cp.breakdown.hard})`
+          : "";
+        return `<span><strong>${escapeHtml(cp.platform)}</strong> @${escapeHtml(cp.handle)} · ${cp.solvedCount} solved${extra}</span>`;
+      })
       .join("");
 
-    const strengthChips = prof.strengths.length
-      ? prof.strengths.map((s) => `<span class="skill-pill skill-strong">${escapeHtml(s.tag)} (${s.solved})</span>`).join("")
-      : `<span class="handle-muted">Not enough tag data yet</span>`;
-
-    const weakChips = prof.weakTopics
-      .map((w) => `<span class="skill-pill skill-weak">${escapeHtml(w.tag)} (${w.solved})</span>`)
-      .join("");
+    const strongText = prof.strengths.length
+      ? prof.strengths.map((s) => `${s.tag} (${s.solved})`).join(", ")
+      : "—";
+    const weakText = prof.weakTopics
+      .map((w) => `${w.tag} (${w.solved})`)
+      .join(", ");
 
     recProfileOutput.innerHTML = `
-      <div class="profile-summary">
+      <div class="profile-strip">
         <div class="profile-metrics">
           <div class="p-metric">
-            <span class="perf-label">Unified Est. Rating</span>
-            <span class="perf-value">${prof.estimatedRating}</span>
+            <span class="p-label">Est. Rating</span>
+            <span class="p-value accent">${prof.estimatedRating}</span>
           </div>
           <div class="p-metric">
-            <span class="perf-label">Growth Target Zone</span>
-            <span class="perf-value">${prof.targetRange[0]}–${prof.targetRange[1]}</span>
+            <span class="p-label">Target Band</span>
+            <span class="p-value">${prof.targetRange[0]}–${prof.targetRange[1]}</span>
           </div>
           <div class="p-metric">
-            <span class="perf-label">Total Solved</span>
-            <span class="perf-value">${prof.totalSolved.toLocaleString()}</span>
+            <span class="p-label">Total Solved</span>
+            <span class="p-value">${prof.totalSolved.toLocaleString()}</span>
           </div>
           <div class="p-metric">
-            <span class="perf-label">Analysis Latency</span>
-            <span class="perf-value">${data.meta?.latencyMs ?? "—"}ms</span>
+            <span class="p-label">Latency</span>
+            <span class="p-value">${data.meta?.latencyMs ?? "—"}ms</span>
           </div>
         </div>
-        <div class="connected-grid">${platformCards}</div>
-        <div class="skills-row">
-          <div>
-            <span class="perf-label">Top Strengths</span>
-            <div class="pill-wrap">${strengthChips}</div>
-          </div>
-          <div>
-            <span class="perf-label">Weak / Under-Practiced Topics (Targeted Below)</span>
-            <div class="pill-wrap">${weakChips}</div>
-          </div>
+        <div class="connected-line">${connectedLine}</div>
+        <div class="skills-line">
+          <div><span class="sk-key">Strengths:</span>${escapeHtml(strongText)}</div>
+          <div><span class="sk-key sk-target">Target topics:</span>${escapeHtml(weakText)}</div>
         </div>
       </div>
-      <h3 class="rec-heading">Your Next 5 Cross-Platform Problems</h3>
+      <p class="section-label">Recommended (5)</p>
     `;
     recProfileOutput.classList.remove("hidden");
 
+    if (data.meta?.latencyMs != null) updateFooter(`${data.meta.latencyMs}ms`);
     recResults.innerHTML = data.recommendations
-      .map((rec) => renderProblemCard(rec, { reason: rec.reason, showScore: false }))
+      .map((rec) => renderProblemCard(rec, { reason: rec.reason, showMetaScore: false }))
       .join("");
+
+    recProfileOutput.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
-    recError.textContent = `⚠️ ${err.message}`;
+    recError.textContent = `Error: ${err.message}`;
     recError.classList.remove("hidden");
   } finally {
     recSpinner.classList.add("hidden");
@@ -490,23 +489,14 @@ searchForm.addEventListener("submit", (e) => {
 });
 
 searchModeSelect.addEventListener("change", () => {
-  const q = queryInput.value.trim();
-  if (q && !similarActive) runSearch(q);
+  if (!similarActive && queryInput.value.trim()) runSearch(queryInput.value.trim());
 });
 
-platformFilter.addEventListener("change", () => {
-  if (!similarActive && queryInput.value.trim()) runSearch(queryInput.value.trim());
-  else renderResults();
-});
-
-difficultyFilter.addEventListener("change", () => {
-  if (!similarActive && queryInput.value.trim()) runSearch(queryInput.value.trim());
-  else renderResults();
-});
-
-tagFilter.addEventListener("change", () => {
-  if (!similarActive && queryInput.value.trim()) runSearch(queryInput.value.trim());
-  else renderResults();
+[platformFilter, difficultyFilter, tagFilter].forEach((sel) => {
+  sel.addEventListener("change", () => {
+    if (!similarActive && queryInput.value.trim()) runSearch(queryInput.value.trim());
+    else renderResults();
+  });
 });
 
 sortBy.addEventListener("change", renderResults);
@@ -520,9 +510,15 @@ clearSimilarBtn.addEventListener("click", () => {
   similarBanner.classList.add("hidden");
   similarActive = false;
   if (lastSearchBackup) {
+    queryInput.value = lastSearchBackup.query;
+    platformFilter.value = lastSearchBackup.platform;
+    difficultyFilter.value = lastSearchBackup.difficulty;
+    tagFilter.value = lastSearchBackup.tag;
+    sortBy.value = lastSearchBackup.sort;
     allResults = lastSearchBackup.allResults;
     lastMeta = lastSearchBackup.lastMeta;
     currentPage = lastSearchBackup.currentPage;
+    updateFooter(lastMeta?.latencyMs != null ? `${lastMeta.latencyMs}ms` : null);
     renderResults();
   } else {
     allResults = [];
@@ -531,7 +527,6 @@ clearSimilarBtn.addEventListener("click", () => {
   }
 });
 
-// Event delegation for history, example chips, tag chips, and Find Similar
 document.addEventListener("click", (e) => {
   const queryChip = e.target.closest("[data-query]");
   if (queryChip) {
@@ -547,12 +542,16 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  const tagBtn = e.target.closest(".tag-chip");
+  const tagBtn = e.target.closest(".tag-link");
   if (tagBtn) {
     const tag = tagBtn.dataset.tag;
+    similarBanner.classList.add("hidden");
+    similarActive = false;
     switchTab("search");
     if ([...tagFilter.options].some((o) => o.value === tag)) {
       tagFilter.value = tag;
+    } else {
+      tagFilter.value = "all";
     }
     queryInput.value = tag;
     runSearch(tag);
@@ -560,14 +559,16 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
-    e.preventDefault();
-    switchTab("search");
-    queryInput.focus();
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) {
+    return;
   }
+  e.preventDefault();
+  switchTab("search");
+  queryInput.focus();
 });
 
 // Init
-renderHistory();
+renderChipRow();
 loadStatsAndFacets();
-console.log("DSA Search V3 Client Initialized");

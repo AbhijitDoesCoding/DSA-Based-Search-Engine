@@ -3,226 +3,172 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Search V3 — Hybrid Semantic Search & Cross-Platform Recommender</title>
-    <meta name="description" content="Hybrid BM25 + Sentence Transformer search engine and multi-profile problem recommender across Codeforces, LeetCode, AtCoder, and CSES.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
+    <title>DSA Search — Hybrid Problem Search & Recommender</title>
+    <meta name="description" content="Hybrid BM25 + bge-small-en-v1.5 search engine and cross-platform problem recommender for Codeforces, LeetCode, AtCoder, and CSES.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141414'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23f97316'%3E%2F_%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-left">
-                <div class="logo-icon">🧠</div>
-                <div class="logo-text-block">
-                    <span class="logo-text">DSA Search <span class="version-pill">V3</span></span>
-                    <span class="logo-tagline">Hybrid Search · Recommender · Auto-Sync</span>
-                </div>
-            </div>
+            <a href="index.html" class="brand">
+                <span class="brand-mark">/_</span>
+                <span>DSA Search</span>
+            </a>
             <div class="nav-right">
                 <a href="docs.html" class="nav-link">Docs</a>
-                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener" class="github-star">
-                    <span>⭐ Star on GitHub</span>
-                </a>
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener" class="nav-link accent">GitHub</a>
             </div>
         </div>
     </nav>
 
     <div class="container">
         <header class="hero">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                <span id="hero-sync-badge">Hybrid BM25 + Vector RRF · Live Index</span>
-            </div>
-            <h1>Discover Your Next <span class="accent-text" id="hero-count">8,258+</span> DSA Problems</h1>
-            <p class="hero-subtext">Hybrid semantic search across Codeforces, LeetCode, AtCoder &amp; CSES — plus a cross-platform skill recommender.</p>
-            <div class="hero-divider"></div>
+            <h1>Search <span class="accent-text" id="hero-count">8,258</span> DSA Problems</h1>
+            <p class="hero-sub">
+                Codeforces <span class="sep">·</span> LeetCode <span class="sep">·</span> AtCoder <span class="sep">·</span> CSES
+            </p>
         </header>
 
-        <!-- Primary Mode Tabs -->
         <div class="mode-tabs" role="tablist" aria-label="Workspace mode">
-            <button class="mode-tab active" data-tab="search" role="tab" aria-selected="true">
-                🔎 Hybrid Search
-            </button>
-            <button class="mode-tab" data-tab="foryou" role="tab" aria-selected="false">
-                🎯 For You (Next 5)
-            </button>
+            <button type="button" class="mode-tab active" data-tab="search" role="tab" aria-selected="true">Search</button>
+            <button type="button" class="mode-tab" data-tab="foryou" role="tab" aria-selected="false">For You</button>
         </div>
 
-        <!-- TAB 1: HYBRID SEARCH -->
+        <!-- TAB 1: SEARCH -->
         <main id="tab-search">
             <form class="search-form" id="search-form">
                 <input
                     type="text"
                     id="query-input"
                     class="query-input"
-                    placeholder="Try '1800 dp trees', 'sliding window maximum', or 'find shortest path'..."
+                    placeholder="Search topics, ratings, or descriptions (e.g. 1800 dp trees)"
                     autocomplete="off"
                     required
                 >
-                <button type="submit" class="primary-btn">SEARCH</button>
+                <button type="submit" class="primary-btn">Search</button>
             </form>
 
-            <div class="toolbar toolbar-4">
-                <div class="select-group">
-                    <label for="search-mode">ENGINE</label>
+            <div class="filters-row">
+                <div class="filter-field">
+                    <label for="search-mode">Engine</label>
                     <select id="search-mode">
-                        <option value="hybrid">HYBRID (RRF)</option>
-                        <option value="semantic">SEMANTIC ONLY</option>
-                        <option value="keyword">KEYWORD (BM25)</option>
+                        <option value="hybrid">Hybrid (RRF)</option>
+                        <option value="semantic">Semantic</option>
+                        <option value="keyword">BM25</option>
                     </select>
                 </div>
 
-                <div class="select-group">
-                    <label for="platform-filter">PLATFORM</label>
+                <div class="filter-field">
+                    <label for="platform-filter">Platform</label>
                     <select id="platform-filter">
-                        <option value="all">ALL PLATFORMS</option>
+                        <option value="all">All</option>
                     </select>
                 </div>
 
-                <div class="select-group">
-                    <label for="difficulty-filter">DIFFICULTY</label>
+                <div class="filter-field">
+                    <label for="difficulty-filter">Difficulty</label>
                     <select id="difficulty-filter">
-                        <option value="all">ALL LEVELS</option>
-                        <option value="easy">EASY (&lt; 1300)</option>
-                        <option value="medium">MEDIUM (1300–1899)</option>
-                        <option value="hard">HARD (1900+)</option>
+                        <option value="all">All</option>
+                        <option value="easy">Easy (&lt;1300)</option>
+                        <option value="medium">Medium (1300–1899)</option>
+                        <option value="hard">Hard (1900+)</option>
                     </select>
                 </div>
 
-                <div class="select-group">
-                    <label for="tag-filter">TOPIC TAG</label>
+                <div class="filter-field">
+                    <label for="tag-filter">Topic</label>
                     <select id="tag-filter">
-                        <option value="all">ALL TAGS</option>
+                        <option value="all">All</option>
                     </select>
                 </div>
 
-                <div class="select-group">
-                    <label for="sort-by">SORT BY</label>
+                <div class="filter-field">
+                    <label for="sort-by">Sort</label>
                     <select id="sort-by">
-                        <option value="relevance">RELEVANCE</option>
-                        <option value="rating-asc">RATING (LOW → HIGH)</option>
-                        <option value="rating-desc">RATING (HIGH → LOW)</option>
-                        <option value="title-asc">TITLE (A-Z)</option>
+                        <option value="relevance">Relevance</option>
+                        <option value="rating-asc">Rating: Low</option>
+                        <option value="rating-desc">Rating: High</option>
+                        <option value="title-asc">Title: A–Z</option>
                     </select>
                 </div>
             </div>
 
-            <section class="history-section">
-                <div id="recent-searches" class="recent-searches"></div>
-            </section>
+            <div id="chip-row" class="chip-row"></div>
 
-            <!-- Quick Example Prompts -->
-            <section id="example-queries" class="example-queries">
-                <span class="examples-label">TRY:</span>
-                <button type="button" class="recent-chip example-chip" data-query="1800 dp trees">1800 dp trees</button>
-                <button type="button" class="recent-chip example-chip" data-query="sliding window maximum subarray">sliding window maximum</button>
-                <button type="button" class="recent-chip example-chip" data-query="shortest path weighted graph">shortest path graph</button>
-                <button type="button" class="recent-chip example-chip" data-query="lowest common ancestor">lowest common ancestor</button>
-            </section>
-
-            <!-- Similar Problems Banner (shown when Find Similar is active) -->
             <div id="similar-banner" class="similar-banner hidden">
                 <div>
-                    <span class="similar-label">SIMILAR TO:</span>
+                    <span class="similar-label">Similar to</span>
                     <strong id="similar-source-title"></strong>
                 </div>
-                <button type="button" id="clear-similar-btn" class="mini-btn">✕ Back to search</button>
+                <button type="button" id="clear-similar-btn" class="ghost-btn">Back</button>
             </div>
 
             <div id="results-meta" class="results-meta hidden"></div>
 
             <div id="spinner" class="spinner-container hidden">
-                <div class="spinner"></div>
-                <div class="loading-text">SEARCHING HYBRID INDEX...</div>
+                <span class="spinner"></span>
+                <span>Searching...</span>
             </div>
 
             <div id="results" class="results">
                 <div class="initial-msg">
-                    <p>Press <kbd>/</kbd> to focus search. Enter any topic, rating, or problem description above.</p>
+                    Press <kbd>/</kbd> to focus search. Try <code>1800 dp trees</code> or click <code>For You</code> for picks based on your handles.
                 </div>
             </div>
 
             <div class="load-more-container">
-                <button id="load-more-btn" class="secondary-btn hidden">LOAD MORE RESULTS</button>
+                <button type="button" id="load-more-btn" class="secondary-btn hidden">Load more</button>
             </div>
         </main>
 
-        <!-- TAB 2: MULTI-PROFILE RECOMMENDER -->
+        <!-- TAB 2: FOR YOU -->
         <section id="tab-foryou" class="hidden">
-            <div class="rec-panel">
-                <h2>Cross-Platform <span class="accent-text">Next 5</span> Recommender</h2>
-                <p class="rec-subtitle">Enter any combination of handles (even just one). We analyze your solved history, estimate a unified skill rating, spot weak topics, and pick 5 distinct problems in your growth zone across all platforms.</p>
+            <div class="rec-form-wrap">
+                <p class="rec-intro">Enter one or more handles to get 5 unattempted weak-topic problems in your rating band.</p>
 
                 <form id="recommend-form" class="rec-form">
-                    <div class="rec-input-group">
-                        <label for="cf-handle">
-                            <img src="assets/logos/codeforces.png" alt="" class="inline-logo">
-                            Codeforces Handle
-                        </label>
-                        <input type="text" id="cf-handle" class="rec-input" placeholder="e.g. tourist" autocomplete="off">
+                    <div class="rec-field">
+                        <label for="cf-handle">Codeforces</label>
+                        <input type="text" id="cf-handle" class="rec-input" placeholder="e.g. Benq" autocomplete="off">
                     </div>
 
-                    <div class="rec-input-group">
-                        <label for="lc-handle">
-                            <img src="assets/logos/leetcode.png" alt="" class="inline-logo">
-                            LeetCode Username
-                        </label>
+                    <div class="rec-field">
+                        <label for="lc-handle">LeetCode</label>
                         <input type="text" id="lc-handle" class="rec-input" placeholder="e.g. neal_wu" autocomplete="off">
                     </div>
 
-                    <div class="rec-input-group">
-                        <label for="atc-handle">
-                            <img src="assets/logos/atcoder.jpeg" alt="" class="inline-logo">
-                            AtCoder Handle
-                        </label>
+                    <div class="rec-field">
+                        <label for="atc-handle">AtCoder</label>
                         <input type="text" id="atc-handle" class="rec-input" placeholder="e.g. rng_58" autocomplete="off">
                     </div>
 
-                    <button type="submit" class="primary-btn rec-submit-btn">ANALYZE &amp; RECOMMEND</button>
+                    <button type="submit" class="primary-btn rec-submit-btn">Get 5</button>
                 </form>
 
-                <p class="rec-note">Zero logins or API keys required. Codeforces &amp; AtCoder use full public submission histories; LeetCode uses public topic counts + 20 recent ACs. CSES problems can still appear in recommendations.</p>
+                <p class="rec-note">Public data only. No login. LeetCode exposes topic counts + 20 recent ACs; CSES can still appear in picks.</p>
             </div>
 
             <div id="rec-spinner" class="spinner-container hidden">
-                <div class="spinner"></div>
-                <div class="loading-text">ANALYZING PROFILES &amp; VECTOR DIVERSITY...</div>
+                <span class="spinner"></span>
+                <span>Analyzing profiles...</span>
             </div>
 
-            <div id="rec-error" class="rec-error hidden"></div>
-            <div id="rec-warnings" class="rec-warnings hidden"></div>
+            <div id="rec-error" class="status-msg hidden"></div>
+            <div id="rec-warnings" class="status-msg hidden"></div>
             <div id="rec-profile-output" class="hidden"></div>
             <div id="rec-results" class="results"></div>
         </section>
 
-        <!-- Live Performance & Index Stats Panel -->
-        <section class="performance-panel">
-            <div class="perf-item">
-                <span class="perf-label">Indexed Corpus</span>
-                <span class="perf-value" id="stat-total">—</span>
-            </div>
-            <div class="perf-item">
-                <span class="perf-label">Last Query Latency</span>
-                <span class="perf-value" id="stat-latency">—</span>
-            </div>
-            <div class="perf-item">
-                <span class="perf-label">Retrieval Stack</span>
-                <span class="perf-value">BM25 + Vector RRF</span>
-            </div>
-            <div class="perf-item">
-                <span class="perf-label">Index Last Synced</span>
-                <span class="perf-value" id="stat-updated">—</span>
-            </div>
-        </section>
-
         <footer class="footer">
-            <p>Full-stack semantic search &amp; recommender powered by Node.js, Express, Sentence Transformers (<code>bge-small-en-v1.5</code>), BM25 + RRF, and weekly GitHub Actions sync.</p>
+            <span id="footer-stats">BM25 + bge-small-en-v1.5 (RRF)</span>
             <div class="footer-links">
+                <a href="docs.html">Docs</a>
                 <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener">GitHub</a>
-                <span class="divider">|</span>
                 <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener">LinkedIn</a>
-                <span class="divider">|</span>
-                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener">Repository</a>
             </div>
         </footer>
     </div>
