@@ -79,7 +79,7 @@
       "implementation",
       "strings"
     ],
-    "solvedCount": 80096
+    "solvedCount": 80097
   },
   {
     "title": "Unusual Entertainment",
@@ -1408,7 +1408,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 68027
+    "solvedCount": 68028
   },
   {
     "title": "Aleksa and Stack",
@@ -1550,7 +1550,7 @@
       "greedy",
       "sortings"
     ],
-    "solvedCount": 42388
+    "solvedCount": 42389
   },
   {
     "title": "Jellyfish and Mex",
@@ -1587,7 +1587,7 @@
       "brute force",
       "greedy"
     ],
-    "solvedCount": 55958
+    "solvedCount": 55959
   },
   {
     "title": "Jellyfish and Inscryption",
@@ -1759,7 +1759,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 82637
+    "solvedCount": 82638
   },
   {
     "title": "Good Kid",
@@ -2369,7 +2369,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 63492
+    "solvedCount": 63493
   },
   {
     "title": "Future Dominators",
@@ -2684,7 +2684,7 @@
       "implementation",
       "sortings"
     ],
-    "solvedCount": 23745
+    "solvedCount": 23746
   },
   {
     "title": "Sequence Game",
@@ -3966,7 +3966,7 @@
       "geometry",
       "math"
     ],
-    "solvedCount": 23377
+    "solvedCount": 23378
   },
   {
     "title": "Rudolf and the Another Competition",
@@ -5133,7 +5133,7 @@
       "implementation",
       "strings"
     ],
-    "solvedCount": 35825
+    "solvedCount": 35826
   },
   {
     "title": "Zombies",
@@ -5235,7 +5235,7 @@
       "constructive algorithms",
       "greedy"
     ],
-    "solvedCount": 41383
+    "solvedCount": 41384
   },
   {
     "title": "Twin Permutations",
@@ -5556,7 +5556,7 @@
       "sortings",
       "two pointers"
     ],
-    "solvedCount": 32942
+    "solvedCount": 32943
   },
   {
     "title": "Fading into Fog",
@@ -5587,7 +5587,7 @@
       "implementation",
       "sortings"
     ],
-    "solvedCount": 2091
+    "solvedCount": 2092
   },
   {
     "title": "Running Miles",
@@ -5904,7 +5904,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 25237
+    "solvedCount": 25238
   },
   {
     "title": "Karina and Array",
@@ -5998,7 +5998,7 @@
       "brute force",
       "greedy"
     ],
-    "solvedCount": 32471
+    "solvedCount": 32472
   },
   {
     "title": "Matching",
@@ -6890,7 +6890,7 @@
       "math",
       "sortings"
     ],
-    "solvedCount": 34833
+    "solvedCount": 34834
   },
   {
     "title": "Lucky Numbers",
@@ -8247,7 +8247,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 24868
+    "solvedCount": 24869
   },
   {
     "title": "GamingForces",
@@ -8335,7 +8335,7 @@
       "implementation",
       "two pointers"
     ],
-    "solvedCount": 87150
+    "solvedCount": 87151
   },
   {
     "title": "Following Directions",
@@ -8944,7 +8944,7 @@
       "math",
       "sortings"
     ],
-    "solvedCount": 57292
+    "solvedCount": 57293
   },
   {
     "title": "Window Signals (hard version)",
@@ -10388,7 +10388,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 11520
+    "solvedCount": 11521
   },
   {
     "title": "Count Binary Strings",
@@ -10521,7 +10521,7 @@
       "math",
       "number theory"
     ],
-    "solvedCount": 38701
+    "solvedCount": 38702
   },
   {
     "title": "Project Manager",
@@ -11109,7 +11109,7 @@
       "greedy",
       "sortings"
     ],
-    "solvedCount": 15980
+    "solvedCount": 15981
   },
   {
     "title": "Binary Inversions",
@@ -11834,7 +11834,7 @@
     "tags": [
       "constructive algorithms"
     ],
-    "solvedCount": 26702
+    "solvedCount": 26703
   },
   {
     "title": "Two Groups",
@@ -12168,7 +12168,7 @@
       "greedy",
       "strings"
     ],
-    "solvedCount": 14724
+    "solvedCount": 14725
   },
   {
     "title": "Scuza",
@@ -12229,7 +12229,7 @@
     "tags": [
       "implementation"
     ],
-    "solvedCount": 117681
+    "solvedCount": 117682
   },
   {
     "title": "Kirill and Company",
@@ -13104,7 +13104,7 @@
       "implementation",
       "two pointers"
     ],
-    "solvedCount": 3259
+    "solvedCount": 3260
   },
   {
     "title": "Sheikh (Easy version)",
@@ -13118,7 +13118,7 @@
       "greedy",
       "two pointers"
     ],
-    "solvedCount": 8384
+    "solvedCount": 8385
   },
   {
     "title": "Ugu",
@@ -13669,7 +13669,7 @@
       "constructive algorithms",
       "math"
     ],
-    "solvedCount": 3102
+    "solvedCount": 3103
   },
   {
     "title": "Garage",
@@ -13848,7 +13848,7 @@
     "tags": [
       "implementation"
     ],
-    "solvedCount": 70716
+    "solvedCount": 70717
   },
   {
     "title": "Matching Reduction",
@@ -14456,7 +14456,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 34237
+    "solvedCount": 34238
   },
   {
     "title": "Lost Array",
@@ -14832,7 +14832,7 @@
       "constructive algorithms",
       "math"
     ],
-    "solvedCount": 31706
+    "solvedCount": 31707
   },
   {
     "title": "Difference Operations",
@@ -15214,7 +15214,7 @@
       "greedy",
       "implementation"
     ],
-    "solvedCount": 34938
+    "solvedCount": 34940
   },
   {
     "title": "Two 0-1 Sequences",
@@ -15924,7 +15924,7 @@
     "tags": [
       "greedy"
     ],
-    "solvedCount": 42752
+    "solvedCount": 42753
   },
   {
     "title": "NIT orz!",
@@ -16149,7 +16149,7 @@
       "sortings",
       "two pointers"
     ],
-    "solvedCount": 29701
+    "solvedCount": 29702
   },
   {
     "title": "3SUM",
@@ -16174,7 +16174,7 @@
       "implementation",
       "two pointers"
     ],
-    "solvedCount": 38732
+    "solvedCount": 38733
   },
   {
     "title": "The Clock",
@@ -17305,7 +17305,7 @@
       "greedy",
       "sortings"
     ],
-    "solvedCount": 35717
+    "solvedCount": 35718
   },
   {
     "title": "X-Sum",
@@ -17929,7 +17929,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 33663
+    "solvedCount": 33664
   },
   {
     "title": "Fall Down",
@@ -18793,7 +18793,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 36178
+    "solvedCount": 36179
   },
   {
     "title": "Juju and Binary String",
@@ -20338,7 +20338,7 @@
       "dp",
       "greedy"
     ],
-    "solvedCount": 20820
+    "solvedCount": 20821
   },
   {
     "title": "Kill the Monster",
@@ -20468,7 +20468,7 @@
       "dp",
       "greedy"
     ],
-    "solvedCount": 29806
+    "solvedCount": 29807
   },
   {
     "title": "Min Max Swap",
@@ -21023,7 +21023,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 59868
+    "solvedCount": 59869
   },
   {
     "title": "Plus One on the Subset",
@@ -21501,7 +21501,7 @@
       "implementation",
       "strings"
     ],
-    "solvedCount": 65495
+    "solvedCount": 65497
   },
   {
     "title": "Trader Problem",
@@ -22218,7 +22218,7 @@
     "tags": [
       "constructive algorithms"
     ],
-    "solvedCount": 19655
+    "solvedCount": 19656
   },
   {
     "title": "Team Composition: Programmers and Mathematicians",
@@ -23244,7 +23244,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 11193
+    "solvedCount": 11194
   },
   {
     "title": "Delete Two Elements",
@@ -23472,7 +23472,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 46510
+    "solvedCount": 46512
   },
   {
     "title": "Elections",
@@ -23984,7 +23984,7 @@
       "combinatorics",
       "math"
     ],
-    "solvedCount": 38968
+    "solvedCount": 38969
   },
   {
     "title": "Luntik and Concerts",
@@ -24592,7 +24592,7 @@
       "sortings",
       "ternary search"
     ],
-    "solvedCount": 19163
+    "solvedCount": 19164
   },
   {
     "title": "Combinatorics Homework",
@@ -24905,7 +24905,7 @@
       "combinatorics",
       "math"
     ],
-    "solvedCount": 13754
+    "solvedCount": 13755
   },
   {
     "title": "Chess Tournament",
@@ -25111,7 +25111,7 @@
       "dp",
       "greedy"
     ],
-    "solvedCount": 19437
+    "solvedCount": 19438
   },
   {
     "title": "MIN-MEX Cut",
@@ -25125,7 +25125,7 @@
       "dp",
       "greedy"
     ],
-    "solvedCount": 21893
+    "solvedCount": 21894
   },
   {
     "title": "Median Maximization",
@@ -25364,7 +25364,7 @@
     "tags": [
       "implementation"
     ],
-    "solvedCount": 77733
+    "solvedCount": 77734
   },
   {
     "title": "Mocha and Stars",
@@ -26203,7 +26203,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 60420
+    "solvedCount": 60421
   },
   {
     "title": "Jumping Around",
@@ -26335,7 +26335,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 670
+    "solvedCount": 671
   },
   {
     "title": "Gregor and the Odd Cows (Hard)",
@@ -26604,7 +26604,7 @@
       "combinatorics",
       "math"
     ],
-    "solvedCount": 7327
+    "solvedCount": 7328
   },
   {
     "title": "AquaMoon and Strange Sort",
@@ -27158,7 +27158,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 47806
+    "solvedCount": 47807
   },
   {
     "title": "Arithmetic Array",
@@ -28425,7 +28425,7 @@
       "math",
       "number theory"
     ],
-    "solvedCount": 51612
+    "solvedCount": 51613
   },
   {
     "title": "Do Not Be Distracted!",
@@ -29130,7 +29130,7 @@
       "implementation",
       "trees"
     ],
-    "solvedCount": 36608
+    "solvedCount": 36609
   },
   {
     "title": "GCD Length",
@@ -29945,7 +29945,7 @@
       "data structures",
       "dp"
     ],
-    "solvedCount": 13172
+    "solvedCount": 13173
   },
   {
     "title": "Box Fitting",
@@ -30054,7 +30054,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 30598
+    "solvedCount": 30599
   },
   {
     "title": "Meximization",
@@ -30619,7 +30619,7 @@
       "constructive algorithms",
       "math"
     ],
-    "solvedCount": 28476
+    "solvedCount": 28477
   },
   {
     "title": "Dense Array",
@@ -31547,7 +31547,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 47063
+    "solvedCount": 47064
   },
   {
     "title": "Strange Beauty",
@@ -32090,7 +32090,7 @@
       "dp",
       "greedy"
     ],
-    "solvedCount": 32046
+    "solvedCount": 32049
   },
   {
     "title": "Regular Bracket Sequence",
@@ -32429,7 +32429,7 @@
       "sortings",
       "trees"
     ],
-    "solvedCount": 16070
+    "solvedCount": 16072
   },
   {
     "title": "Canine poetry",
@@ -33246,7 +33246,7 @@
       "implementation",
       "strings"
     ],
-    "solvedCount": 17661
+    "solvedCount": 17662
   },
   {
     "title": "Non-Substring Subsequence",
@@ -33906,7 +33906,7 @@
       "fft",
       "flows"
     ],
-    "solvedCount": 12098
+    "solvedCount": 12099
   },
   {
     "title": "Valerii Against Everyone",
@@ -34203,7 +34203,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 65129
+    "solvedCount": 65130
   },
   {
     "title": "Zero-XOR Array",
@@ -36581,7 +36581,7 @@
       "math",
       "number theory"
     ],
-    "solvedCount": 1377
+    "solvedCount": 1378
   },
   {
     "title": "Controversial Rounds",
@@ -36792,7 +36792,7 @@
       "brute force",
       "math"
     ],
-    "solvedCount": 25830
+    "solvedCount": 25831
   },
   {
     "title": "Boboniu and Banknote Collection",
@@ -39264,7 +39264,7 @@
       "implementation",
       "shortest paths"
     ],
-    "solvedCount": 29060
+    "solvedCount": 29061
   },
   {
     "title": "Buying Shovels",
@@ -40047,7 +40047,7 @@
       "binary search",
       "math"
     ],
-    "solvedCount": 78189
+    "solvedCount": 78190
   },
   {
     "title": "Same Parity Summands",
@@ -40434,7 +40434,7 @@
       "dp",
       "math"
     ],
-    "solvedCount": 28723
+    "solvedCount": 28724
   },
   {
     "title": "Puzzle Pieces",
@@ -41082,7 +41082,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 112645
+    "solvedCount": 112646
   },
   {
     "title": "Substring Search",
@@ -41324,7 +41324,7 @@
       "implementation",
       "strings"
     ],
-    "solvedCount": 22775
+    "solvedCount": 22776
   },
   {
     "title": "Composite Coloring",
@@ -41599,7 +41599,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 144639
+    "solvedCount": 144640
   },
   {
     "title": "Letters and Question Marks",
@@ -41930,7 +41930,7 @@
       "sortings",
       "two pointers"
     ],
-    "solvedCount": 36957
+    "solvedCount": 36958
   },
   {
     "title": "Frog Jumps",
@@ -41945,7 +41945,7 @@
       "greedy",
       "implementation"
     ],
-    "solvedCount": 31460
+    "solvedCount": 31463
   },
   {
     "title": "Yet Another Palindrome Problem",
@@ -41957,7 +41957,7 @@
       "brute force",
       "strings"
     ],
-    "solvedCount": 31372
+    "solvedCount": 31373
   },
   {
     "title": "Yet Another Tetris Problem",
@@ -41969,7 +41969,7 @@
       "implementation",
       "number theory"
     ],
-    "solvedCount": 27785
+    "solvedCount": 27786
   },
   {
     "title": "Count Subrectangles",
@@ -42061,7 +42061,7 @@
       "math",
       "sortings"
     ],
-    "solvedCount": 4828
+    "solvedCount": 4829
   },
   {
     "title": "Unusual Competitions",
@@ -42361,7 +42361,7 @@
       "implementation",
       "math"
     ],
-    "solvedCount": 7114
+    "solvedCount": 7115
   },
   {
     "title": "Fast Food Restaurant",
@@ -43463,7 +43463,7 @@
       "math",
       "number theory"
     ],
-    "solvedCount": 11081
+    "solvedCount": 11082
   },
   {
     "title": "Obtain The String",
@@ -44074,7 +44074,7 @@
       "greedy",
       "implementation"
     ],
-    "solvedCount": 34431
+    "solvedCount": 34432
   },
   {
     "title": "Mezo Playing Zoma",
@@ -48699,7 +48699,7 @@
       "strings",
       "trees"
     ],
-    "solvedCount": 1548
+    "solvedCount": 1549
   },
   {
     "title": "Rotate Columns (hard version)",
@@ -49383,7 +49383,7 @@
       "math",
       "sortings"
     ],
-    "solvedCount": 39848
+    "solvedCount": 39849
   },
   {
     "title": "Zero Array",
@@ -49395,7 +49395,7 @@
       "greedy",
       "math"
     ],
-    "solvedCount": 28140
+    "solvedCount": 28141
   },
   {
     "title": "Important Exam",
@@ -49821,7 +49821,7 @@
     "tags": [
       "dp"
     ],
-    "solvedCount": 39660
+    "solvedCount": 39661
   },
   {
     "title": "Sport Mafia",
@@ -51825,7 +51825,7 @@
       "math",
       "number theory"
     ],
-    "solvedCount": 12055
+    "solvedCount": 12056
   },
   {
     "title": "Silent Classroom",
@@ -53798,7 +53798,7 @@
       "constructive algorithms",
       "math"
     ],
-    "solvedCount": 12595
+    "solvedCount": 12596
   },
   {
     "title": "Nastya Is Reading a Book",
@@ -53873,7 +53873,7 @@
       "sortings",
       "two pointers"
     ],
-    "solvedCount": 30581
+    "solvedCount": 30582
   },
   {
     "title": "Preparation for International Women's Day",
@@ -55599,7 +55599,7 @@
     "tags": [
       "math"
     ],
-    "solvedCount": 27372
+    "solvedCount": 27373
   },
   {
     "title": "(Zero XOR Subset)-less",
@@ -57817,7 +57817,7 @@
       "geometry",
       "math"
     ],
-    "solvedCount": 26436
+    "solvedCount": 26437
   },
   {
     "title": "String Journey",
@@ -63595,7 +63595,7 @@
       "recursion",
       "enumeration"
     ],
-    "acRate": 80.1
+    "acRate": 80
   },
   {
     "title": "Longest Special Path II",
@@ -74895,7 +74895,7 @@
       "hash table",
       "simulation"
     ],
-    "acRate": 55.2
+    "acRate": 55.3
   },
   {
     "title": "Maximum Rows Covered by Columns",
@@ -77902,7 +77902,7 @@
       "eulerian path",
       "semi-eulerian graph"
     ],
-    "acRate": 72.1
+    "acRate": 72.2
   },
   {
     "title": "Stamping the Grid",
@@ -85189,7 +85189,7 @@
       "sorting",
       "counting"
     ],
-    "acRate": 60.2
+    "acRate": 60.1
   },
   {
     "title": "How Many Numbers Are Smaller Than the Current Number",
@@ -96472,7 +96472,7 @@
       "bit manipulation",
       "sorting"
     ],
-    "acRate": 60.9
+    "acRate": 61
   },
   {
     "title": "Longest Absolute File Path",
@@ -100409,7 +100409,7 @@
       "merge sort",
       "tournament sort"
     ],
-    "acRate": 61.1
+    "acRate": 61.2
   },
   {
     "title": "Generate Parentheses",
@@ -104712,5 +104712,245 @@
     "description": "Score : 600 points\nPROBLEM STATEMENT\nFind the minimum possible value of a positive integer n that satisfies the following two conditions:\n- n is a multiple of K.\n- The decimal representation of n contains S as a substring.\nT test cases are given, so find the answer for each.\nCONSTRAINTS\n- T is an integer.\n- 1 \\leq T \\leq 200\n- K is an integer.\n- 1 \\leq K \\leq 10^9\n- S is a string consisting of digits (0 - 9).\n- The first character of S is not 0.\n- 1 \\leq |S| \\leq 5 \\times 10^5\n- For each input file, the sum of |S| over all test cases is at most 5 \\times 10^5.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\textrm{case}_1\n\\textrm{case}_2\n\\vdots\n\\textrm{case}_T\n```\n\\textrm{case}_i represents the i-th test case. Each test case is given in the following format:\n```\nK\nS\n```\nOUTPUT\nOutput T lines. The i-th line (1 \\leq i \\leq T) should contain the answer to the i-th test case.\nSAMPLE INPUT 1\n```\n4\n271\n414\n15\n23\n155521\n1000\n920950937\n999999999999999999999\n```\nSAMPLE OUTPUT 1\n```\n34146\n1230\n100000003\n1000000999999999999999999999\n```\nIn the first test case, among positive integers that are multiples of 271, the minimum one whose decimal representation contains 414 as a substring is 34146.\nIn the second test case, among positive integers that are multiples of 15, the minimum one whose decimal representation contains 23 as a substring is 1230.\nIn the third test case, among positive integers that are multiples of 155521, the minimum one whose decimal representation contains 1000 as a substring is 100000003.\nIn the fourth test case, among positive integers that are multiples of 920950937, the minimum one whose decimal representation contains 999999999999999999999 as a substring is 1000000999999999999999999999.",
     "rating": 2775,
     "difficulty": "hard"
+  },
+  {
+    "title": "A. Reverse, Recurse",
+    "url": "https://atcoder.jp/contests/arc234/tasks/arc234_a",
+    "description": "Score : 700 points\nPROBLEM STATEMENT\nYou are given a permutation P=(P_1,P_2,\\ldots,P_N) of (1,2,\\cdots,N). For integers L,R satisfying 1\\leq L\\leq R\\leq N, define the procedure f(L,R) as performing the following two steps in order.\n- If P_L > P_R, reverse P_L, P_{L+1}, \\cdots,P_R. That is, replace them with P_R, P_{R-1},\\cdots, P_L.\n- If L<R, execute f(L,R-1) and then execute f(L+1,R).\nFind the number of reversals performed when f(1,N) is executed, modulo 998244353.\nCONSTRAINTS\n- 2 \\le N \\le 3 \\times 10^5\n- 1 \\le P_i \\le N\n- P is a permutation of (1,2,\\cdots,N).\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN\nP_1 P_2 \\ldots P_N\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n3\n3 1 2\n```\nSAMPLE OUTPUT 1\n```\n2\n```\nInitially, P=(3,1,2). The procedures are called in the following order.\n- f(1,3): Since P_1>P_3, a reversal is performed, resulting in P=(2,1,3).\nf(1,2): Since P_1>P_2, a reversal is performed, resulting in P=(1,2,3).\nf(1,1): Since P_1>P_1 does not hold, no reversal is performed.\nf(2,2): Since P_2>P_2 does not hold, no reversal is performed.\nf(2,3): Since P_2>P_3 does not hold, no reversal is performed.\nf(2,2): Since P_2>P_2 does not hold, no reversal is performed.\nf(3,3): Since P_3>P_3 does not hold, no reversal is performed.\n- f(1,2): Since P_1>P_2, a reversal is performed, resulting in P=(1,2,3).\nf(1,1): Since P_1>P_1 does not hold, no reversal is performed.\nf(2,2): Since P_2>P_2 does not hold, no reversal is performed.\n- f(1,1): Since P_1>P_1 does not hold, no reversal is performed.\n- f(2,2): Since P_2>P_2 does not hold, no reversal is performed.\n- f(2,3): Since P_2>P_3 does not hold, no reversal is performed.\nf(2,2): Since P_2>P_2 does not hold, no reversal is performed.\nf(3,3): Since P_3>P_3 does not hold, no reversal is performed.\n- f(2,2): Since P_2>P_2 does not hold, no reversal is performed.\n- f(3,3): Since P_3>P_3 does not hold, no reversal is performed.\nA total of 2 reversals are performed, so the answer is 2.\nSAMPLE INPUT 2\n```\n2\n1 2\n```\nSAMPLE OUTPUT 2\n```\n0\n```\nSAMPLE INPUT 3\n```\n40\n4 23 40 37 2 35 33 5 3 16 34 13 14 15 11 10 18 7 26 1 22 21 32 25 12 39 8 19 28 20 17 24 38 31 30 29 36 9 27 6\n```\nSAMPLE OUTPUT 3\n```\n143250188\n```",
+    "rating": 1341,
+    "difficulty": "medium",
+    "tags": []
+  },
+  {
+    "title": "B. Three Vertices",
+    "url": "https://atcoder.jp/contests/arc234/tasks/arc234_b",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given a connected simple undirected graph with N vertices and M edges. The vertices are numbered from 1 to N, and the i-th edge connects vertices u_i and v_i.\nEach vertex is painted white or black. The initial state is represented by a string S of length N: vertex i is white if S_i is 0, and black if it is 1.\nA coloring is good if all vertices can be made white by performing the following operation any number of times, possibly zero.\n- Choose three distinct vertices a,b,c such that a and b are connected by an edge and b and c are connected by an edge, and flip the color of each of these three vertices. That is, a white vertex becomes black, and a black vertex becomes white.\nHere, vertices a and c may also be connected by an edge.\nProcess Q queries in the given order. The i-th query is as follows.\n- Given an integer x_i, flip the color of vertex x_i. Then, determine whether the resulting coloring is good.\nThe color change in each query carries over to subsequent queries.\nCONSTRAINTS\n- 3 \\le N \\le 2 \\times 10^5\n- N-1 \\le M \\le 2 \\times 10^5\n- 1 \\le Q \\le 2 \\times 10^5\n- S is a string of length N consisting of 0 and 1.\n- 1 \\le u_i,v_i \\le N\n- 1 \\le x_i \\le N\n- The given graph is a connected simple undirected graph.\n- All input numbers are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN M Q\nS\nu_1 v_1\nu_2 v_2\n\\vdots\nu_M v_M\nx_1\nx_2\n\\vdots\nx_Q\n```\nOUTPUT\nOutput Q lines. On the i-th line, print Yes if the coloring after processing the i-th query is good, and No otherwise.\nSAMPLE INPUT 1\n```\n3 3 5\n100\n1 2\n2 3\n3 1\n1\n1\n2\n3\n2\n```\nSAMPLE OUTPUT 1\n```\nYes\nNo\nNo\nYes\nNo\n```\nThe colorings immediately after each query are 000, 100, 110, 111, and 101, in that order.\nEvery operation on this graph flips all three vertices, so the coloring is good exactly when all three vertices have the same color. The answers to the first and fourth queries are therefore Yes.\nSAMPLE INPUT 2\n```\n4 3 4\n1000\n1 2\n2 3\n3 4\n4\n2\n3\n4\n```\nSAMPLE OUTPUT 2\n```\nYes\nNo\nNo\nYes\n```\nFlipping the color of vertex 4 in the first query gives 1001.\nPerforming the operations with (a,b,c)=(1,2,3),(2,3,4) in this order gives 0111 and then 0000, so the answer is Yes.\nThe second query starts from 1001 and flips the color of vertex 2, giving 1101.",
+    "rating": 2439,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "C. Blindfolded Cubing",
+    "url": "https://atcoder.jp/contests/arc234/tasks/arc234_c",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nThis problem is output-only. No input is given.\nThere is an integer sequence of length 4, A=(A_1,A_2,A_3,A_4), whose initial state is (N,1,0,0). The value of N is not revealed to you.\nYour goal is to make some element of A equal to N^3 in the end.\nYou can perform the following two types of operations, at most 2026 times in total.\n- - i j k (1\\le i,j,k\\le4): Replace A_i with \\max(0,A_j-A_k).\n- ^ i j (1\\le i,j\\le4): Replace A_i with A_j^2.\nAll indices are integers and may be equal to each other. The new value is computed from the values just before the operation, and only A_i is changed.\nIf any value exceeds N^4 during the operations, you fail.\nOutput a single sequence of operations that achieves the goal for every N satisfying the constraints.\nFor each N, the judge executes the sequence of operations starting from A=(N,1,0,0), and checks that it does not fail along the way and that some element equals N^3 after all operations are finished.\nCONSTRAINTS\n- 2\\le N\\le2000\n- N is an integer.\nINPUT\nNo input is given.\nOUTPUT\nOn the first line, output the number of operations Q (0\\le Q\\le2026).\nOn the following Q lines, output the operations in the order they are performed, each in the format - i j k or ^ i j.\nSAMPLE OUTPUT\n```\n4\n^ 3 1\n^ 4 3\n- 4 4 3\n- 4 4 3\n```\nThis example illustrates the output format and is not a correct answer.\nWhen N=2, the initial state is A=(2,1,0,0). The state after each operation is as follows.\nThe goal is achieved for N=2, but for N=3, the final state is A=(3,1,9,63), and no element equals N^3=27.",
+    "rating": 2965,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "D. Greedy Balancer",
+    "url": "https://atcoder.jp/contests/arc234/tasks/arc234_d",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nThere is one red plate and one blue plate. There are also N stones numbered from 1 to N, and stone i has weight W_i.\nAn initial state is a state in which each stone is placed on one of the two plates. A plate may be empty.\nYou repeat the following operation until the total weight of the stones on the red plate equals the total weight of the stones on the blue plate.\n- From the plate with the larger total weight, choose one of the lightest stones and move it to the other plate. If there are multiple lightest stones, you may choose any of them.\nFind the number, modulo 998244353, of initial states for which this process terminates after a finite number of operations (possibly zero).\nHere, two initial states are distinguished when there is a stone that is on different plates in them. Stones with different numbers are distinguished.\nCONSTRAINTS\n- 2 \\le N \\le 500\n- 1 \\le W_i \\le 500\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN\nW_1 W_2 \\ldots W_N\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n5\n4 5 6 7 8\n```\nSAMPLE OUTPUT 1\n```\n16\n```\n- If only stones 1,2 are on the red plate in the initial state, moving stone 3 from the blue plate makes both total weights 15, and the process terminates.\n- If only stones 2,4 are on the red plate in the initial state, stone 1 keeps going back and forth between the two plates, so the process does not terminate.\nThere are 16 initial states that satisfy the condition.\nSAMPLE INPUT 2\n```\n4\n2 2 2 2\n```\nSAMPLE OUTPUT 2\n```\n16\n```\nFrom any initial state, the process reaches a state with two stones on each plate and terminates. Since stones with different numbers are distinguished even if they have the same weight, the answer is 2^4=16.\nSAMPLE INPUT 3\n```\n2\n1 3\n```\nSAMPLE OUTPUT 3\n```\n0\n```\nSAMPLE INPUT 4\n```\n20\n17 4 23 8 15 4 29 11 6 19 8 25 3 14 21 6 27 12 9 31\n```\nSAMPLE OUTPUT 4\n```\n557536\n```",
+    "rating": 3009,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "A. Strange Subset Sum",
+    "url": "https://atcoder.jp/contests/arc233/tasks/arc233_a",
+    "description": "Score : 700 points\nPROBLEM STATEMENT\nThis is an interactive problem (where your program interacts with the judge system via Standard Input and Output).\nYou are given a positive integer N.\nFor a set X of positive integers, a subset of X whose sum is N is called a special subset of X.\nThe judge system has a hidden set A that satisfies all of the following conditions, but you cannot directly know the values of the elements of A.\n- |A|=\\left\\lfloor\\frac{N}{2}\\right\\rfloor\n- Every element of A is an integer between 1 and N-1, inclusive.\nYou may ask the judge system the following question at most \\left\\lfloor\\frac{3N}{4}\\right\\rfloor times.\n- Choose an integer a between 1 and N-1, inclusive, and ask whether a is contained in A.\nDetermine whether the hidden set A has a special subset, and if it does, find the minimum number of elements in a special subset.\nSolve T test cases for each input.\nCONSTRAINTS\n- 1 \\leq T \\leq 5 \\times 10^4\n- 4 \\leq N \\leq 2 \\times 10^5\n- The sum of N over all test cases is at most 2 \\times 10^5.\n- All input values are integers.\nINTERACTION\nThis is an interactive problem (where your program interacts with the judge system via Standard Input and Output).\nFirst, receive the number of test cases T from Standard Input.\n```\nT\n```\nThen, T test cases follow. Each test case proceeds as follows.\nReceive the integer N from Standard Input.\n```\nN\n```\nThen, you may ask at most \\left\\lfloor\\frac{3N}{4}\\right\\rfloor questions.\nPrint each question to Standard Output in the following format:\n```\n? a\n```\nHere, a must satisfy the following:\n- 1 \\leq a \\leq N-1\n- a is an integer.\nIn response, Yes is given from Standard Input if a is contained in A, and No is given otherwise.\nHowever, if a does not satisfy the conditions above, or if the number of questions exceeds \\left\\lfloor\\frac{3N}{4}\\right\\rfloor, -1 is returned.\nIf the judge returns -1, your program is already considered incorrect. In this case, terminate your program immediately.\nLet S=-1 if A has no special subset; otherwise, let S be the minimum number of elements in a special subset.\nOnce you have found S, print it to Standard Output in the following format.\n```\n! S\n```\nThen, proceed to the next test case if one exists. After processing the last test case, terminate your program immediately.\nNOTES\n- For each output, add a newline at the end and flush Standard Output. Otherwise, you may receive a TLE verdict.\n- If your program prints output in an incorrect format during the interaction or terminates prematurely, the verdict is indeterminate.\n- After processing the last test case, terminate your program immediately. Otherwise, the verdict is indeterminate.\n- The judge of this problem is not adaptive. The judge fixes the set A for every test case before the interaction.\nSAMPLE INTERACTION\nThe following is a sample interaction for N=6,A=\\lbrace1,2,4\\rbrace. In this case, \\left\\lfloor\\frac{3N}{4}\\right\\rfloor=4, so you may ask at most 4 questions.",
+    "rating": 1917,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "B. Count of Euclid Function Call",
+    "url": "https://atcoder.jp/contests/arc233/tasks/arc233_b",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nYou are given a positive integer N and integers n,m satisfying 0 \\leq n \\lt m \\leq N.\nThe function f defined by the following pseudocode computes the greatest common divisor of non-negative integers i and j by the Euclidean algorithm.\n```\nfunction f(i, j)\n    if i = 0 then\n        return j\n    end if\n    return f(j mod i, i)\nend function\n```\nHere, j mod i denotes the remainder when j is divided by i.\nSuppose that f(i,j) is executed once for every pair of integers (i,j) satisfying 0 \\leq i\\leq j \\leq N. Find the number of times f(n,m) is called, modulo 998244353.\nMore formally, find the integer printed by the following pseudocode, modulo 998244353.\n```\nanswer ← 0\nfunction f(i, j)\n    if (i, j) = (n, m) then\n        answer ← answer + 1\n    end if\n    if i = 0 then\n        return j\n    end if\n    return f(j mod i, i)\nend function\nfor i = 0 to N do\n    for j = i to N do\n        f(i, j)\n    end for\nend for\noutput answer\n```\nSolve T test cases for each input.\nCONSTRAINTS\n- 1 \\leq T \\leq 10^5\n- 1 \\leq N \\leq 10^{18}\n- 0 \\leq n \\lt m \\leq N\n- The sum of \\left\\lfloor\\frac{N}{m}\\right\\rfloor over all test cases is at most 10^6.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case \\mathrm{case}_t is given in the following format:\n```\nN n m\n```\nOUTPUT\nPrint T lines in total.\nThe t-th line should contain the answer for the t-th test case.\nSAMPLE INPUT 1\n```\n5\n5 1 2\n233 100 199\n1000000 233 234\n57306 0 1\n57307 0 1\n```\nSAMPLE OUTPUT 1\n```\n4\n1\n5563182\n998216169\n25736\n```\nIn the first test case, (N,n,m)=(5,1,2).\nWhen f(2,3) is executed, the calls are made in the order\nf(2,3) \\rightarrow f(1,2) \\rightarrow f(0,1),\nso f(1,2) is called once.\nWhen f(i,j) is executed for each of (i,j)=(1,2),(2,3),(2,5),(3,5), f(1,2) is called once in each case, so the answer for the first test case is 4.",
+    "rating": 2699,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "C. Equal Degree Deletion",
+    "url": "https://atcoder.jp/contests/arc233/tasks/arc233_c",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nYou are given a tree G with N vertices and N-1 edges.\nThe vertices are numbered 1 to N, and the edges are numbered 1 to N-1. Edge i connects vertices u_i and v_i.\nA tree H is called special if it is possible to delete all edges of H by performing the following operation zero or more times.\n- Choose an edge connecting two vertices whose current degrees are equal, and delete it.\nFind the number of special subtrees of G, modulo 998244353.\nSolve T test cases for each input.\nCONSTRAINTS\n- 1 \\leq T \\leq 10^5\n- 2 \\leq N \\leq 3 \\times 10^5\n- The sum of N over all test cases is at most 3 \\times 10^5.\n- 1 \\leq u_i \\lt v_i \\leq N\n- The given graph G is a tree.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case \\mathrm{case}_t is given in the following format:\n```\nN\nu_1 v_1\nu_2 v_2\n\\vdots\nu_{N-1} v_{N-1}\n```\nOUTPUT\nPrint T lines in total.\nThe t-th line should contain the answer for the t-th test case.\nSAMPLE INPUT 1\n```\n3\n6\n1 3\n2 3\n3 4\n4 5\n4 6\n10\n2 6\n4 5\n3 9\n6 8\n3 5\n6 10\n3 7\n1 10\n2 5\n2\n1 2\n```\nSAMPLE OUTPUT 1\n```\n15\n35\n3\n```\nIn the first test case, the 6 subtrees consisting of one vertex and the 5 subtrees consisting of two vertices and one edge are special.\nAlso, the subtree of G consisting of vertices 1,3,4,6 and edges 1,3,5 is special, since the operation can be performed to delete edges 3,5,1 in this order.",
+    "rating": 2947,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "D. Zigzag Code for Cubic Functions",
+    "url": "https://atcoder.jp/contests/arc233/tasks/arc233_d",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nYou are given positive integers A,B,C,L,R.\nHere, L \\leq R.\nDefine\nf(n)=n^3+An^2+Bn+C.\nFor a non-empty string S consisting of \\mathtt{+} and \\mathtt{-}, define\ng(S) = \\sum_{i=1}^{|S|} \\begin{cases} f(i) & (S_i = \\mathtt{+}) \\\\ -f(i) & (S_i = \\mathtt{-}) \\end{cases}.\nHere, S_i denotes the i-th character of S.\nAn integer k is said to be generable from S if there exists a non-empty substring S' of S such that g(S')=k.\nConstruct a string S that satisfies the following conditions.\n- 1 \\leq |S| \\leq 2 \\times 10^6\n- S is a string consisting of \\mathtt{+} and \\mathtt{-}.\n- Among the strings satisfying the two conditions above, S maximizes the number of integers between L and R, inclusive, that are generable from S.\nFurthermore, for the constructed string S and each k=L,L+1,\\dots,R, determine whether there exist two integers l,r satisfying the following conditions, and if they exist, find one such pair.\n- 1 \\leq l \\leq r \\leq |S|\n- Letting S' be the string formed by the l-th through r-th characters of S, we have g(S')=k.\nA substring of S is a string obtained by deleting zero or more characters from the beginning and zero or more characters from the end of S.\nFor example, AB is a substring of ABC, but AC is not a substring of ABC.\nCONSTRAINTS\n- 1 \\leq A,B,C \\leq 10^5\n- 1 \\leq L \\leq R \\leq \\min(L+10^5,10^{14})\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nA B C L R\n```\nOUTPUT\nPrint a solution in the following format:\n```\nS\n\\mathrm{output}_{L}\n\\mathrm{output}_{L+1}\n\\vdots\n\\mathrm{output}_{R}\n```\nHere, \\mathrm{output}_i denotes the output for k=i.\nIf there exist two integers l,r satisfying the conditions, print them in the following format:\n```\nl r\n```\nIf they do not exist, print -1.\nIf there are multiple solutions, you may print any of them.\nSAMPLE INPUT 1\n```\n2 2 3 22 23\n```\nSAMPLE OUTPUT 1\n```\n+---+--+\n2 5\n6 8\n```\nWe have\nf(n)=n^3+2n^2+2n+3 and\nf(1)=8,\\; f(2)=23,\\; f(3)=54,\\; f(4)=107.\nSince\ng(\\mathtt{---+})=-f(1)-f(2)-f(3)+f(4)=-8-23-54+107=22 and\ng(\\mathtt{--+})=-f(1)-f(2)+f(3)=-8-23+54=23,\nboth 22 and 23 are generable from \\mathtt{---+}.\nSAMPLE INPUT 2\n```\n1 2 2 5 7\n```\nSAMPLE OUTPUT 2\n```\n++\n-1\n2 2\n-1\n```",
+    "rating": 3500,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "A. Two in the Range",
+    "url": "https://atcoder.jp/contests/arc232/tasks/arc232_a",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given an integer N, and M pairs of integers (L_1,R_1),(L_2,R_2),\\ldots,(L_M,R_M) satisfying 1\\leq L_i<R_i\\leq N.\nDetermine whether there exists a length-N sequence of 0s and 1s, x=(x_1,x_2,\\ldots,x_N), that satisfies all of the following conditions.\n- x_{L_i}+x_{L_i+1}+\\cdots+x_{R_i}=2 for every i=1,2,\\ldots,M.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1\\leq T\\leq 250000\n- 2\\leq N\\leq 500000\n- 1\\leq M\\leq 500000\n- 1\\leq L_i<R_i\\leq N (1 \\leq i \\leq M)\n- The sum of N over all test cases is at most 500000.\n- The sum of M over all test cases is at most 500000.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN M\nL_1 R_1\nL_2 R_2\n\\vdots\nL_M R_M\n```\nOUTPUT\nOutput T lines. The i-th line should contain Yes if a sequence satisfying the conditions exists for the i-th test case, and No otherwise.\nSAMPLE INPUT 1\n```\n6\n3 3\n1 2\n2 3\n1 3\n10 5\n1 4\n3 7\n6 10\n1 4\n2 6\n2 1\n1 2\n4 3\n1 3\n3 4\n2 4\n4 3\n1 2\n3 4\n1 4\n5 3\n1 5\n1 5\n1 5\n```\nSAMPLE OUTPUT 1\n```\nNo\nYes\nYes\nYes\nNo\nYes\n```\nIn the first test case, the first two conditions imply x_1=x_2=x_3=1, but then the third condition is not satisfied.\nThus, no sequence satisfies the conditions.\nIn the second test case, if x=(0,1,0,1,0,0,1,0,1,0), the sums over the specified intervals [1,4],[3,7],[6,10],[1,4],[2,6] are all 2.\nThus, this sequence satisfies all the conditions.",
+    "rating": 2481,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "B. Two Flips",
+    "url": "https://atcoder.jp/contests/arc232/tasks/arc232_b",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nThere are N cards numbered 1 to N. Card i has an integer A_i written on its front side and an integer B_i written on its back side.\nFor every card, the integers written on the front and back sides are different.\nInitially, all cards are placed face up (front side up).\nYou can perform the following operation zero or more times.\n- Choose two different cards such that the integers written on their currently facing-up sides are equal, and flip both of them simultaneously.\nDetermine whether it is possible to reach the state where cards 1 and 2 are face down (back side up) and all other cards are face up.\nIf it is possible, find the minimum number of operations required.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1 \\le T \\le 125000\n- 2 \\le N \\le 250000\n- 1 \\le A_i,B_i \\le 2N (1 \\le i \\le N)\n- A_i \\ne B_i (1 \\le i \\le N)\n- The sum of N over all test cases in a single input is at most 250000.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 B_1\nA_2 B_2\n\\vdots\nA_N B_N\n```\nOUTPUT\nOutput T lines.\nThe i-th line should contain -1 if it is impossible to reach the target state in the i-th test case, and otherwise the minimum number of operations required.\nSAMPLE INPUT 1\n```\n8\n4\n1 4\n2 5\n1 3\n2 3\n4\n1 2\n2 1\n1 3\n1 3\n2\n1 2\n1 2\n2\n1 2\n2 1\n3\n1 2\n3 4\n1 3\n5\n1 4\n4 5\n1 2\n2 3\n3 1\n8\n1 9\n7 10\n1 2\n3 2\n3 4\n5 4\n5 6\n7 6\n3\n1 2\n3 4\n2 3\n```\nSAMPLE OUTPUT 1\n```\n3\n4\n1\n-1\n2\n5\n7\n-1\n```\nIn the first test case, choosing the pairs of cards (1,3),(2,4),(3,4) in this order reaches the target state in three operations.\nIt is impossible to reach the target state in two or fewer operations.\nIn the second test case, choosing the pairs of cards (1,3),(1,2),(1,4),(3,4) in this order reaches the target state in four operations.\nCard 1 may be flipped multiple times along the way.",
+    "rating": 2806,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "C. All Add or Single Negate",
+    "url": "https://atcoder.jp/contests/arc232/tasks/arc232_c",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given length-N integer sequences: A=(A_1,A_2,\\ldots,A_N) and B=(B_1,B_2,\\ldots,B_N).\nYou can perform the following two types of operations any number of times in any order.\n- Add 1 to every element of A.\n- Choose an integer i satisfying 1\\leq i\\leq N, and replace A_i with -A_i.\nDetermine whether it is possible to make A and B equal as multisets. If it is possible, also find the minimum number of operations required.\nHere, A and B are equal as multisets when, for every integer, the number of its occurrences in A equals the number of its occurrences in B.\nYou are given T test cases; find the answer for each of them.\nCONSTRAINTS\n- 1\\leq T\\leq 10^4\n- 1\\leq N\\leq 100\n- -10^9\\leq A_i,B_i\\leq 10^9 (1 \\leq i \\leq N)\n- The sum of N^3 over all test cases in a single input is at most 10^6.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 A_2 \\ldots A_N\nB_1 B_2 \\ldots B_N\n```\nOUTPUT\nOutput T lines.\nThe i-th line should contain -1 if it is impossible to make A and B equal as multisets in the i-th test case, and otherwise the minimum number of operations required.\nSAMPLE INPUT 1\n```\n8\n4\n-3 -1 0 2\n-2 1 2 3\n2\n0 0\n0 1\n1\n0\n0\n1\n0\n3\n1\n3\n1\n2\n1 3\n-3 1\n3\n-1 -1 -1\n1 1 1\n6\n-4 -2 -2 0 1 3\n-3 -1 0 2 2 4\n```\nSAMPLE OUTPUT 1\n```\n2\n-1\n0\n3\n4\n1\n2\n5\n```\nIn the first test case, first negate A_2, then add 1 to every element, which makes A=(-2,2,1,3).\nNow A and B are equal as multisets. They cannot be made equal with one operation, so the minimum number of operations required is 2.\nIn the second test case, no matter how you perform the operations, A cannot be made equal to B=(0,1) as multisets.",
+    "rating": 2510,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "D. Delete Different",
+    "url": "https://atcoder.jp/contests/arc232/tasks/arc232_d",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given integers N and K.\nFor an integer sequence S consisting of integers between 1 and K, inclusive, define its score f(S) as follows.\n- Repeat the following operation until all elements of S are equal. The number of times this operation is performed is f(S).\nLet |S| be the length of S before the operation. For every i satisfying 2 \\leq i \\leq |S| and S_{i-1} \\ne S_i, simultaneously delete the i-th element of S. Concatenate the remaining elements in their original order to form the new S.\nRepeat the following operation until all elements of S are equal. The number of times this operation is performed is f(S).\n- Let |S| be the length of S before the operation. For every i satisfying 2 \\leq i \\leq |S| and S_{i-1} \\ne S_i, simultaneously delete the i-th element of S. Concatenate the remaining elements in their original order to form the new S.\nThere are K^N integer sequences S of length N consisting of integers between 1 and K, inclusive.\nFind the sum of f(S) over all of them, modulo 998244353.\nCONSTRAINTS\n- 2 \\leq N \\leq 100\n- 2 \\leq K < 998244353\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN K\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n3 2\n```\nSAMPLE OUTPUT 1\n```\n8\n```\nThe scores of (1,1,1) and (2,2,2) are 0, and the scores of (1,2,2) and (2,1,1) are 2. The scores of the other four sequences are 1, so the sum is 8.\nSAMPLE INPUT 2\n```\n6 2\n```\nSAMPLE OUTPUT 2\n```\n126\n```\nFor example, S=(1,2,2,2,1,2) changes as follows, so its score is 3.\n(1,2,2,2,1,2) \\to (1,2,2) \\to (1,2) \\to (1)\nSAMPLE INPUT 3\n```\n2 2\n```\nSAMPLE OUTPUT 3\n```\n2\n```\nSAMPLE INPUT 4\n```\n10 3\n```\nSAMPLE OUTPUT 4\n```\n145002\n```\nSAMPLE INPUT 5\n```\n100 998244352\n```\nSAMPLE OUTPUT 5\n```\n139448523\n```",
+    "rating": 3235,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "E. Doubling",
+    "url": "https://atcoder.jp/contests/arc232/tasks/arc232_e",
+    "description": "Score : 1100 points\nPROBLEM STATEMENT\nYou are given a sequence of non-negative integers of length N+1, X=(X_1,X_2,\\ldots,X_{N+1}), where X_{N+1}=0.\nYou can perform the following operation.\n- Choose an integer i satisfying 1 \\leq i \\leq N and X_i \\geq 1, subtract 1 from X_i, and add 2 to X_{i+1}.\nYou are given an integer K. For each k=1,2,\\ldots,K, find the number, modulo 998244353, of sequences that can result from performing the operation exactly k times on the given sequence.\nCONSTRAINTS\n- 1 \\leq N \\leq 20\n- 1 \\leq K \\leq 250000\n- 0 \\leq X_i \\leq 250000 (1 \\leq i \\leq N)\n- X_{N+1}=0\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. X_{N+1} is not included in the input.\n```\nN K\nX_1 X_2 \\ldots X_N\n```\nOUTPUT\nOutput the answers for k=1,2,\\cdots,K in this order, separated by spaces, on a single line.\nSAMPLE INPUT 1\n```\n2 5\n1 1\n```\nSAMPLE OUTPUT 1\n```\n2 1 1 1 0\n```\nThe sequences that can result from performing the operation once are (0,3,0) and (1,0,2), so there are two of them.\nThe only sequence that can result from performing the operation twice is (0,2,2), so there is one. Multiple orders of operations yield this sequence, but it is counted as one sequence.\nSAMPLE INPUT 2\n```\n2 4\n1 0\n```\nSAMPLE OUTPUT 2\n```\n1 1 1 0\n```\nThe initial sequence is (1,0,0). With each operation, the sequence changes to (0,2,0), (0,1,2), (0,0,4). The operation cannot be performed four times.\nSAMPLE INPUT 3\n```\n1 1\n0\n```\nSAMPLE OUTPUT 3\n```\n0\n```\nSAMPLE INPUT 4\n```\n3 4\n0 0 2\n```\nSAMPLE OUTPUT 4\n```\n1 1 0 0\n```\nSAMPLE INPUT 5\n```\n4 7\n1 0 1 0\n```\nSAMPLE OUTPUT 5\n```\n2 3 4 4 5 5 5\n```",
+    "rating": 3500,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "A. Two Dimensional Invader",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_a",
+    "description": "Score : 500 points\nPROBLEM STATEMENT\nYou are a magic warrior on a two-dimensional plane, initially located at point (0, 0).\nN events will now occur. In the i-th event (1 \\leq i \\leq N), one monster appears at point (X_i, Y_i), and you choose whether to defeat this monster with a sword or with magic.\n- If you choose to defeat the monster with a sword, you move to point (X_i, Y_i). This incurs a cost equal to the square of the Euclidean distance between the point where you were located before moving and point (X_i, Y_i).\n- If you choose to defeat the monster with magic, a cost of Z_i is incurred. In this case, you do not move.\nFind the minimum total cost eventually required.\nSolve T test cases per input file.\nCONSTRAINTS\n- 1 \\leq T \\leq 10\n- 1 \\leq N \\leq 250\\,000\n- 0 \\leq X_i < 500 (1 \\leq i \\leq N)\n- 0 \\leq Y_i < 500 (1 \\leq i \\leq N)\n- 1 \\leq Z_i \\leq 10^9 (1 \\leq i \\leq N)\n- The sum of N over the T test cases is at most 250\\,000.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. Here, \\mathrm{case}_i (1 \\leq i \\leq T) denotes the i-th test case.\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN\nX_1 Y_1 Z_1\nX_2 Y_2 Z_2\n\\vdots\nX_N Y_N Z_N\n```\nOUTPUT\nOutput T lines. The i-th line (1 \\leq i \\leq T) should contain the answer for \\mathrm{case}_i.\nSAMPLE INPUT 1\n```\n2\n3\n0 4 28\n2 9 11\n4 5 26\n7\n6 0 96\n0 2 54\n9 0 36\n0 7 81\n6 5 91\n2 8 71\n7 6 40\n```\nSAMPLE OUTPUT 1\n```\n44\n231\n```\n- For the first test case, it is optimal to choose to defeat the monster with a sword in the first and third events, and to choose to defeat the monster with magic in the second event. Each event proceeds as follows.\nIn the first event, you move from point (0, 0) to point (0, 4). This incurs a cost of 16.\nIn the second event, a cost of 11 is incurred.\nIn the third event, you move from point (0, 4) to point (4, 5). This incurs a cost of 17.\n- In the first event, you move from point (0, 0) to point (0, 4). This incurs a cost of 16.\n- In the second event, a cost of 11 is incurred.\n- In the third event, you move from point (0, 4) to point (4, 5). This incurs a cost of 17.\n- The total cost eventually required is 16 + 11 + 17 = 44.",
+    "rating": 1796,
+    "difficulty": "medium",
+    "tags": []
+  },
+  {
+    "title": "B. Three Mex",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_b",
+    "description": "Score : 500 points\nPROBLEM STATEMENT\nYou are given non-negative integers A, B, C. Determine whether there exist sets of non-negative integers X, Y satisfying the following three conditions, and if they exist, show one example.\n- Each element of X, Y is a non-negative integer at most 2026.\n- \\mathrm{mex}(X)=A, \\mathrm{mex}(Y)=B.\n- Define the set of non-negative integers Z as Z=\\{x\\oplus y\\mid x\\in X, y \\in Y\\}. Then, \\mathrm{mex}(Z)=C. Here, \\oplus denotes the bitwise \\mathrm{XOR} operation.\nThe bitwise \\mathrm{XOR} of non-negative integers x and y, x \\oplus y, is defined as follows.\n- When x \\oplus y is written in binary, the digit in the 2^k (k \\geq 0) place is 1 if exactly one of the digits in the 2^k place of x and y written in binary is 1, and 0 otherwise.\nSolve T test cases per input file.\nCONSTRAINTS\n- 1 \\leq T \\leq 10\n- 0 \\leq A \\leq 1000\n- 0 \\leq B \\leq 1000\n- 0 \\leq C \\leq 1000\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. Here, \\mathrm{case}_i (1 \\leq i \\leq T) denotes the i-th test case.\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nA B C\n```\nOUTPUT\nOutput the answers in the order \\mathrm{case}_1, \\mathrm{case}_2, \\cdots, \\mathrm{case}_T. For each test case, output as follows.\n- If there do not exist sets of non-negative integers X, Y satisfying the conditions, output No followed by a newline.\n- If there exist sets of non-negative integers X, Y satisfying the conditions, output one example in the following format. Let N, M be the numbers of elements of X, Y, respectively, let X_i be the i-th element (1 \\leq i \\leq N) of X, and let Y_j be the j-th element (1 \\leq j \\leq M) of Y. Here, X_1, X_2, \\cdots, X_N must be pairwise distinct. Also, Y_1, Y_2, \\cdots, Y_M must be pairwise distinct. If there are multiple pairs of sets of non-negative integers X, Y satisfying the conditions, any of them will be judged as correct.\n```\nYes\nN X_1 X_2 \\cdots X_N\nM Y_1 Y_2 \\cdots Y_M\n```\nSAMPLE INPUT 1\n```\n4\n2 3 6\n1 1 0\n0 0 1\n0 0 0\n```\nSAMPLE OUTPUT 1\n```\nYes\n3 0 1 3\n4 0 1 2 4\nNo\nYes\n1 1\n1 1\nYes\n0\n3 2026 10 4\n```\n- For the first test case, since X = \\{ 0, 1, 3 \\}, Y = \\{ 0, 1, 2, 4 \\}, we have Z = \\{0, 1, 2, 3, 4, 5, 7 \\}, which satisfies \\mathrm{mex}(X) = 2, \\mathrm{mex}(Y) = 3, \\mathrm{mex}(Z) = 6.\n- For the second test case, there do not exist sets of non-negative integers X, Y satisfying the conditions.\n- For the fourth test case, X, Y may be empty sets.",
+    "rating": 1568,
+    "difficulty": "medium",
+    "tags": []
+  },
+  {
+    "title": "C. One Sky, Many Stars",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_c",
+    "description": "Score : 600 points\nPROBLEM STATEMENT\nFor length-N sequences of non-negative integers x = (x_1, x_2, \\cdots, x_N), d = (d_1, d_2, \\cdots, d_N), consider the following problem Stargazing. Here, x_1 < x_2 < \\cdots < x_N.\nStargazing\nThere are N people numbered from 1 to N on a number line. Person i (1 \\leq i \\leq N) is at coordinate x_i. Also, there are one or more stars on the number line, which can be regarded as points.\nRegarding the arrangement of the stars, person i testifies that \"the distance to the star nearest to me is d_i.\" There may be multiple stars at the minimum distance from the person.\nDetermine whether there exists an arrangement of the stars that does not contradict the testimonies of the N people, and output Yes if it exists and No otherwise.\nYou are given length-N sequences of non-negative integers A = (A_1, A_2, \\cdots, A_N), B = (B_1, B_2, \\cdots, B_N). Here, A_1 < A_2 < \\cdots < A_N holds. Process Q queries. The j-th query (1 \\leq j \\leq Q) is represented as follows.\n- You are given an integer P_j between 1 and N, inclusive, and a non-negative integer S_j. Change B_{P_j} to S_j. Then, solve Stargazing with x, d being A, B, respectively. The change of B_{P_j} carries over to subsequent queries.\nSolve T test cases per input file.\nCONSTRAINTS\n- 1 \\leq T \\leq 10\n- 1 \\leq N \\leq 150\\,000\n- 0 \\leq A_1 < A_2 < \\cdots < A_N \\leq 10^9\n- 0 \\leq B_i \\leq 10^9 (1 \\leq i \\leq N)\n- 1 \\leq Q \\leq 150\\,000\n- 1 \\leq P_j \\leq N (1 \\leq j \\leq Q)\n- 0 \\leq S_j \\leq 10^9 (1 \\leq j \\leq Q)\n- The sum of N over the T test cases is at most 200\\,000.\n- The sum of Q over the T test cases is at most 200\\,000.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. Here, \\mathrm{case}_i (1 \\leq i \\leq T) denotes the i-th test case.\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 A_2 \\cdots A_N\nB_1 B_2 \\cdots B_N\nQ\nP_1 S_1\nP_2 S_2\n\\vdots\nP_Q S_Q\n```\nOUTPUT\nOutput the answers in the order \\mathrm{case}_1, \\mathrm{case}_2, \\cdots, \\mathrm{case}_T. For each test case, output the answers to Stargazing for the 1, 2, \\cdots, Q-th queries, separated by newlines.\nSAMPLE INPUT 1\n```\n2\n3\n2 4 8\n3 1 0\n2\n2 3\n1 7\n1\n0\n0\n1\n1 1\n```\nSAMPLE OUTPUT 1\n```\nYes\nNo\nYes\n```\nFor the first test case, each query goes as follows.\n- After the change in the first query, A = (2, 4, 8), B = (3, 3, 0). The answer to Stargazing with x, d being A, B, respectively, is Yes. For example, if stars are at coordinates -1, 7, 8 as in the figure below, the conditions are satisfied.\n- After the change in the second query, A = (2, 4, 8), B = (7, 3, 0). The answer to Stargazing with x, d being A, B, respectively, is No. This is because it can be shown that there exists no arrangement of the stars satisfying the conditions.",
+    "rating": 2417,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "D. Choose Your Role",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_d",
+    "description": "Score : 700 points\nPROBLEM STATEMENT\nThis is an interactive problem (where your program interacts with the judge system via Standard Input and Output).\nThere are N piles numbered from 1 to N. Each pile has N - 1 stones.\nConsider a game played by the first player and the second player using these. In the game, the players take turns alternately, starting with the first player.\n- The first player chooses one pile that has one or more stones, and removes between 1 and K stones, inclusive, from it.\n- The second player chooses between 1 and K piles, inclusive, each of which has one or more stones, and removes one stone from each of them.\nThe player who first becomes unable to make a move loses. You will play this game against the judge. First, declare to the judge whether you will be the first player or the second player, and then play the game.\nCONSTRAINTS\n- 2 \\leq N \\leq 200\n- 1 \\leq K \\leq N\n- All input values are integers.\nINPUT AND OUTPUT\nThis is an interactive problem (where your program interacts with the judge system via Standard Input and Output).\nFirst, N and K are given in the following format; receive them from Standard Input.\n```\nN K\n```\n- First, output First followed by a newline.\n- Then, repeat the following interaction until the game ends.\nFirst, output your move as the first player. If you remove j stones from pile i, output i and j in this order, separated by a space, followed by a newline.\nNext, receive the judge's move as the second player. First, receive an integer k. It means the following.\nk = -1: This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\nk = 0: This indicates that you have been judged as correct for this problem. Terminate your program immediately.\nk > 0: Subsequently, k integers a_1, a_2, \\cdots, a_k are given, separated by spaces. This indicates that the second player removes one stone from each of piles a_1, a_2, \\cdots, a_k.\n- First, output your move as the first player. If you remove j stones from pile i, output i and j in this order, separated by a space, followed by a newline.\n- Next, receive the judge's move as the second player. First, receive an integer k. It means the following.\nk = -1: This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\nk = 0: This indicates that you have been judged as correct for this problem. Terminate your program immediately.\nk > 0: Subsequently, k integers a_1, a_2, \\cdots, a_k are given, separated by spaces. This indicates that the second player removes one stone from each of piles a_1, a_2, \\cdots, a_k.\n- k = -1: This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\n- k = 0: This indicates that you have been judged as correct for this problem. Terminate your program immediately.\n- k > 0: Subsequently, k integers a_1, a_2, \\cdots, a_k are given, separated by spaces. This indicates that the second player removes one stone from each of piles a_1, a_2, \\cdots, a_k.\n- First, output Second followed by a newline.\n- Then, repeat the following interaction until the game ends.\nFirst, receive the judge's move as the first player. Receive two integers i and j. They mean the following.\ni = -1: In this case, j = -1. This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\ni = 0: In this case, j = 0. This indicates that you have been judged as correct for this problem. Terminate your program immediately.\ni > 0: This indicates that the first player removed j stones from pile i.\nNext, output your move as the second player. If you remove one stone from each of piles a_1, a_2, \\cdots, a_k, first output k followed by a newline. Then, output a_1, a_2, \\cdots, a_k, separated by spaces, followed by a newline.\n- First, receive the judge's move as the first player. Receive two integers i and j. They mean the following.\ni = -1: In this case, j = -1. This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\ni = 0: In this case, j = 0. This indicates that you have been judged as correct for this problem. Terminate your program immediately.\ni > 0: This indicates that the first player removed j stones from pile i.\n- i = -1: In this case, j = -1. This indicates that you have been judged as incorrect for this problem. Terminate your program immediately.\n- i = 0: In this case, j = 0. This indicates that you have been judged as correct for this problem. Terminate your program immediately.\n- i > 0: This indicates that the first player removed j stones from pile i.\n- Next, output your move as the second player. If you remove one stone from each of piles a_1, a_2, \\cdots, a_k, first output k followed by a newline. Then, output a_1, a_2, \\cdots, a_k, separated by spaces, followed by a newline.\nNOTES\n- For each output, add a newline at the end and flush Standard Output. Otherwise, you may receive a TLE verdict.\n- If you win the game, you will be judged as correct.\n- If you lose the game, or if you make a malformed output, you will be judged as incorrect.\n- Once you receive from the judge that you have been judged correct or incorrect for this problem, terminate your program immediately. Otherwise, the verdict is indeterminate.\n- Note that extra newlines are considered as a malformed output.\nSAMPLE INTERACTION\nThe following is an example of the interaction when N = 3, K = 2 and you play as the first player.\nThe following is an example of the interaction when N = 2, K = 1 and you play as the second player.\nThese are merely examples of the interaction, and it is not guaranteed that the actual judge behaves in this way.",
+    "rating": 2587,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "E. Odd Inversion",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_e",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given a sequence of positive integers A = (A_1, A_2, \\cdots, A_N) of length N. Here, A_1 \\leq A_2 \\leq \\cdots \\leq A_N holds.\nFind the number, modulo 998\\,244\\,353, of possible sequences of positive integers B of length N satisfying the following conditions.\n- 1 \\leq B_i \\leq A_i (1 \\leq i \\leq N)\n- The inversion number of B is odd.\nHere, the inversion number of B is the number of pairs of integers (i, j) satisfying 1 \\leq i < j \\leq N such that B_i > B_j.\nSolve T test cases per input file.\nCONSTRAINTS\n- 1 \\leq T \\leq 10\\,000\n- 1 \\leq N \\leq 200\\,000\n- 1 \\leq A_1 \\leq A_2 \\leq \\cdots \\leq A_N \\leq 10^9\n- The sum of N over the T test cases is at most 400\\,000.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. Here, \\mathrm{case}_i (1 \\leq i \\leq T) denotes the i-th test case.\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 A_2 \\cdots A_N\n```\nOUTPUT\nOutput T lines. The i-th line (1 \\leq i \\leq T) should contain the answer for \\mathrm{case}_i.\nSAMPLE INPUT 1\n```\n3\n2\n2 3\n3\n2 2 3\n5\n699498 707559 724350 759726 769395\n```\nSAMPLE OUTPUT 1\n```\n1\n3\n610589585\n```\n- For the first test case, (2, 1) satisfies the conditions.\n- For the second test case, (1, 2, 1), (2, 1, 2), (2, 1, 3) satisfy the conditions.",
+    "rating": 2543,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "F. Two Unbalanced Subtrees",
+    "url": "https://atcoder.jp/contests/arc231/tasks/arc231_f",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given a positive integer N.\nThere is a perfect binary tree with 2^N - 1 vertices. The vertices are numbered from 1 to 2^N - 1.\nVertex 1 is the root, and for each vertex i (1 \\leq i < 2^{N - 1}), vertex i has vertex 2i and vertex 2i + 1 as its children.\nAmong the ways to write an integer between 1 and 2^N - 1, inclusive, on each vertex (where the 2^N - 1 written integers must be pairwise distinct) such that the following condition is satisfied, find one that minimizes the integer written on vertex 1.\n- For each vertex i (1 \\leq i < 2^{N - 1}), the integer written on vertex i is the absolute difference between the sum of the integers written on the vertices of the subtree rooted at vertex 2i and the sum of the integers written on the vertices of the subtree rooted at vertex 2i+1.\nIt can be proved that, under the constraints of this problem, a way of writing integers satisfying the condition always exists.\nCONSTRAINTS\n- 2 \\leq N \\leq 18\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN\n```\nOUTPUT\nLet P_i be the integer written on vertex i (1 \\leq i \\leq 2^N - 1), and output in the following format:\n```\nP_1 P_2 \\cdots P_{2^N - 1}\n```\n(P_1, P_2, \\cdots, P_{2^N - 1}) must be a permutation of (1, 2, \\cdots, 2^N - 1). If there are multiple ways of writing satisfying the condition that minimize the integer written on vertex 1, any of them will be considered correct.\nSAMPLE INPUT 1\n```\n2\n```\nSAMPLE OUTPUT 1\n```\n1 2 3\n```\nIt can be verified as follows that this way of writing satisfies the condition. Also, the integer written on vertex 1 is clearly minimized.\n- i = 1: The sum of the integers written on the vertices of the subtree rooted at vertex 2 is 2, the sum of the integers written on the vertices of the subtree rooted at vertex 3 is 3, and ∣2 − 3∣ = 1.\nThe way of writing 2, 3, 1 on vertices 1, 2, 3, respectively, satisfies the condition, but the integer written on vertex 1 is not the minimum, so it will be judged as incorrect.",
+    "rating": 3079,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "A. Meeting on Tree",
+    "url": "https://atcoder.jp/contests/arc230/tasks/arc230_a",
+    "description": "Score : 600 points\nPROBLEM STATEMENT\nYou are given a tree with N vertices numbered 1,2,\\dots, N. For i=1,2,\\dots, N-1, the i-th edge connects vertices u_i and v_i.\nThere is one squirrel at each vertex of the tree. The squirrels are trying to hold a meeting as follows.\n- Choose one or more squirrels to participate in the meeting.\nChoose one or more squirrels to participate in the meeting.\n- The chosen squirrels consult with each other and choose one vertex of the tree as the venue for the meeting.\nThe chosen squirrels consult with each other and choose one vertex of the tree as the venue for the meeting.\n- Each of the chosen squirrels moves along the edges of the tree until it reaches the venue.\nEach of the chosen squirrels moves along the edges of the tree until it reaches the venue.\nA squirrel's movement incurs a cost equal to the number of edges it traverses. We define the cost of the meeting as the sum of the movement costs of the chosen squirrels. The squirrels want to choose the venue of the meeting so that the cost of the meeting is minimized.\nThere are 2^N-1 ways to choose one or more squirrels to participate in the meeting. Find the sum, modulo 998244353, over all of these ways, of the minimum cost of the meeting when the venue is chosen appropriately.\nCONSTRAINTS\n- 2\\le N\\le 3\\times 10^5\n- 1\\le u_i,v_i\\le N\n- The given graph is a tree.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN\nu_1 v_1\nu_2 v_2\n\\vdots\nu_{N-1} v_{N-1}\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n4\n1 2\n1 3\n1 4\n```\nSAMPLE OUTPUT 1\n```\n21\n```\nFor example, if the squirrels at vertices 1,2,3 participate in the meeting, it is appropriate to choose vertex 1 as the venue, and the cost in this case is 2.\nThe sum, over all 2^4-1=15 ways of choosing the squirrels, of the minimum cost of the meeting when the venue is chosen appropriately is 21.\nSAMPLE INPUT 2\n```\n5\n1 2\n2 3\n3 4\n3 5\n```\nSAMPLE OUTPUT 2\n```\n70\n```\nSAMPLE INPUT 3\n```\n12\n1 2\n1 3\n3 4\n4 5\n3 6\n6 7\n6 8\n1 9\n9 10\n10 11\n9 12\n```\nSAMPLE OUTPUT 3\n```\n43813\n```",
+    "rating": 1050,
+    "difficulty": "easy",
+    "tags": []
+  },
+  {
+    "title": "B. Chmax and Chmin",
+    "url": "https://atcoder.jp/contests/arc230/tasks/arc230_b",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given a positive integer N, and length-N integer sequences, X=(X_1,X_2,\\dots ,X_N) and Y=(Y_1,Y_2,\\dots ,Y_N).\nAdditionally, you are given length-N integer sequences, A=(A_1,A_2,\\dots ,A_N) and B=(B_1,B_2,\\dots ,B_N).\nDetermine whether it is possible to make A match B by performing the following operations any number of times between 0 and 2N (inclusive) in total, and if it is possible, output one such procedure.\n- chmax: Choose integers l and r such that 1\\le l\\le r\\le N. For i=l,l+1,\\dots ,r, replace A_i with \\max(A_i,X_{r-l+1}).\nchmax: Choose integers l and r such that 1\\le l\\le r\\le N. For i=l,l+1,\\dots ,r, replace A_i with \\max(A_i,X_{r-l+1}).\n- chmin: Choose integers l and r such that 1\\le l\\le r\\le N. For i=l,l+1,\\dots ,r, replace A_i with \\min(A_i,Y_{r-l+1}).\nchmin: Choose integers l and r such that 1\\le l\\le r\\le N. For i=l,l+1,\\dots ,r, replace A_i with \\min(A_i,Y_{r-l+1}).\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1 \\le T \\le 10^5\n- 1 \\le N \\le 400\n- 1 \\le X_i,Y_i,A_i,B_i\\le N\n- The sum of N^3 over all test cases is at most 400^3.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format. Here, \\mathrm{test}_i denotes the i-th test case.\n```\nT\n\\mathrm{test}_1\n\\mathrm{test}_2\n\\vdots\n\\mathrm{test}_T\n```\nEach test case is given in the following format:\n```\nN\nX_1 X_2 \\dots X_N\nY_1 Y_2 \\dots Y_N\nA_1 A_2 \\dots A_N\nB_1 B_2 \\dots B_N\n```\nOUTPUT\nFor each of the T test cases, in order, output as follows.\nIf it is impossible to make A match B, output -1.\nIf it is possible, letting K\\ (0\\le K\\le 2N) be the number of operations performed, output in the following format:\n```\nK\n\\mathrm{op}_1 l_1 r_1\n\\mathrm{op}_2 l_2 r_2\n\\vdots\n\\mathrm{op}_K l_K r_K\n```\nHere, \\mathrm{op}_i, l_i, and r_i represent the i-th operation. \\mathrm{op}_i is chmax or chmin, representing the type of the i-th operation. l_i and r_i are the l and r chosen in the i-th operation, respectively.\nSAMPLE INPUT 1\n```\n2\n3\n1 3 1\n3 1 3\n1 2 3\n3 1 1\n2\n1 1\n2 2\n1 2\n2 1\n```\nSAMPLE OUTPUT 1\n```\n2\nchmax 1 2\nchmin 2 3\n-1\n```\nWe explain the first test case. We have A=(1,2,3) and B=(3,1,1). Perform the following two operations in order.\n- chmax 1 2 : Replace A_1,A_2 with \\max(A_1,X_2)=3,\\max(A_2,X_2)=3, respectively. Now A=(3,3,3).\nchmax 1 2 : Replace A_1,A_2 with \\max(A_1,X_2)=3,\\max(A_2,X_2)=3, respectively. Now A=(3,3,3).\n- chmin 2 3 : Replace A_2,A_3 with \\min(A_2,Y_2)=1,\\min(A_3,Y_2)=1, respectively. Now A=(3,1,1).\nchmin 2 3 : Replace A_2,A_3 with \\min(A_2,Y_2)=1,\\min(A_3,Y_2)=1, respectively. Now A=(3,1,1).\nAs a result, A matches B. The following output is also accepted.\n```\n4\nchmax 1 3\nchmax 1 2\nchmin 1 1\nchmin 2 3\n```\nNote that the number of operations does not need to be minimized.\nFor the second test case, it can be shown that no sequence of operations of length between 0 and 2N (inclusive) makes A match B.",
+    "rating": 2782,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "C. Buildings",
+    "url": "https://atcoder.jp/contests/arc230/tasks/arc230_c",
+    "description": "Score : 800 points\nPROBLEM STATEMENT\nYou are given an integer N that is at least 2, and N-1 integers C_1,C_2,\\dots ,C_{N-1}.\nThere are N buildings lined up on a number line. The i-th building stands at position i and has height H_i. It is known that (H_1,H_2,\\dots ,H_N) is a permutation of (1,2,\\dots ,N), but the specific values of H_1,H_2,\\dots ,H_N are not known.\nFind the number, modulo 998244353, of possible sequences (H_1,H_2,\\dots, H_N) such that the following condition holds for all of x=1,2,\\dots, N-1.\n- The number of buildings visible from position x+0.5 is C_x. Here, the i-th building is visible if and only if there is no building with height greater than H_i between position x+0.5 and position i.\nCONSTRAINTS\n- 2\\le N\\le 2\\times 10^5\n- 1\\le C_x\\le N\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN\nC_1 C_2 \\dots C_{N-1}\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n4\n2 2 3\n```\nSAMPLE OUTPUT 1\n```\n3\n```\nFor example, (H_1,H_2,H_3,H_4)=(3,4,2,1) satisfies the condition. Indeed,\n- For x=1, the buildings visible from position x+0.5=1.5 are the first and second buildings; there are 2=C_1 such buildings.\nFor x=1, the buildings visible from position x+0.5=1.5 are the first and second buildings; there are 2=C_1 such buildings.\n- For x=2, the buildings visible from position x+0.5=2.5 are the second and third buildings; there are 2=C_2 such buildings.\nFor x=2, the buildings visible from position x+0.5=2.5 are the second and third buildings; there are 2=C_2 such buildings.\n- For x=3, the buildings visible from position x+0.5=3.5 are the second, third, and fourth buildings; there are 3=C_3 such buildings.\nFor x=3, the buildings visible from position x+0.5=3.5 are the second, third, and fourth buildings; there are 3=C_3 such buildings.\nThere are three sequences (H_1,H_2,H_3,H_4) satisfying the condition, including this one.\nSAMPLE INPUT 2\n```\n3\n2 1\n```\nSAMPLE OUTPUT 2\n```\n0\n```\nThere may be no sequence (H_1,H_2,\\dots, H_N) satisfying the condition.\nSAMPLE INPUT 3\n```\n7\n3 3 3 3 4 4\n```\nSAMPLE OUTPUT 3\n```\n85\n```",
+    "rating": 3097,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "D. Min Max Matrix",
+    "url": "https://atcoder.jp/contests/arc230/tasks/arc230_d",
+    "description": "Score : 900 points\nPROBLEM STATEMENT\nYou are given positive integers H, W, and M.\nFind the number, modulo 998244353, of H\\times W matrices A, each of whose elements is an integer between 1 and M (inclusive), satisfying the following condition.\n\\[\n\\min_{1\\le i\\le H}\\max_{1\\le j\\le W}A_{i,j}=\\max_{1\\le j\\le W}\\min_{1\\le i\\le H}A_{i,j}\n\\]\nHere, A_{i,j} denotes the element at the i-th row and j-th column of matrix A.\nCONSTRAINTS\n- 1 \\le H,W \\le 200\n- 1 \\le M \\le 10^8\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nH W M\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n2 2 3\n```\nSAMPLE OUTPUT 1\n```\n67\n```\nFor example, A=\\begin{pmatrix} 1 & 2\\\\ 2 & 3\\end{pmatrix} satisfies the condition.\n- \\displaystyle\\min_{1\\le i\\le H}\\max_{1\\le j\\le W}A_{i,j}=\\max_{1\\le j\\le W}\\min_{1\\le i\\le H}A_{i,j}=2 holds.\nOn the other hand, A=\\begin{pmatrix} 1 & 3\\\\ 3 & 2\\end{pmatrix} does not satisfy the condition.\n- \\displaystyle\\min_{1\\le i\\le H}\\max_{1\\le j\\le W}A_{i,j}=3,\\max_{1\\le j\\le W}\\min_{1\\le i\\le H}A_{i,j}=2.\nThere are 67 matrices A satisfying the condition.\nSAMPLE INPUT 2\n```\n99 82 44353\n```\nSAMPLE OUTPUT 2\n```\n213254234\n```",
+    "rating": 2545,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "E. Minister",
+    "url": "https://atcoder.jp/contests/arc230/tasks/arc230_e",
+    "description": "Score : 1200 points\nPROBLEM STATEMENT\nYou are given positive integers N and M.\nA box contains one ball numbered 1, one ball numbered 2, \\dots, one ball numbered N. There is also a blackboard with nothing written on it. Using these, Alice plays the following game.\nFirst, Alice draws one ball from the box uniformly at random and keeps it at hand. Then, Alice performs the following sequence of operations N-1 times.\n- Draw one ball from the box uniformly at random, independently of the previous operations, and keep it at hand.\nDraw one ball from the box uniformly at random, independently of the previous operations, and keep it at hand.\n- Write the sum of the numbers of the two balls at hand on the blackboard.\nWrite the sum of the numbers of the two balls at hand on the blackboard.\n- Freely choose exactly one of the two balls at hand to discard, and keep the other at hand.\nFreely choose exactly one of the two balls at hand to discard, and keep the other at hand.\nAlice's score in this game is defined as follows: it is 0 if the maximum value of the integers written on the blackboard is M or greater, and otherwise it is the number of the ball finally kept at hand.\nFind the expected value, modulo 998244353, of Alice's score when she acts to maximize the expected value of her score.\nIt can be proved that the sought expected value is always a rational number. Also, under the constraints of this problem, it can be proved that when that value is represented as an irreducible fraction \\frac{A}{B}, we have B {{}\\not\\equiv{}} 0 \\pmod{998244353}. Therefore, there is a unique integer C such that C \\times B \\equiv A \\pmod{998244353}, 0 \\leq C < 998244353. Report this C.\nCONSTRAINTS\n- 2 \\le N \\le 3000\n- 1 \\le M \\le 2N\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nN M\n```\nOUTPUT\nOutput the answer.\nSAMPLE INPUT 1\n```\n3 5\n```\nSAMPLE OUTPUT 1\n```\n665496237\n```\nThe following is one possible scenario of the game.\n- One ball is drawn from the box, and its number is 3. This ball is kept at hand.\nOne ball is drawn from the box, and its number is 3. This ball is kept at hand.\n- One ball is drawn from the box, and its number is 1. This ball is kept at hand. The numbers of the two balls at hand are now 1,3.\nOne ball is drawn from the box, and its number is 1. This ball is kept at hand. The numbers of the two balls at hand are now 1,3.\n- Write 1+3=4 on the blackboard.\nWrite 1+3=4 on the blackboard.\n- Discard the ball numbered 3, keeping the ball numbered 1 at hand.\nDiscard the ball numbered 3, keeping the ball numbered 1 at hand.\n- One ball is drawn from the box, and its number is 2. This ball is kept at hand. The numbers of the two balls at hand are now 1,2.\nOne ball is drawn from the box, and its number is 2. This ball is kept at hand. The numbers of the two balls at hand are now 1,2.\n- Write 1+2=3 on the blackboard.\nWrite 1+2=3 on the blackboard.\n- Discard the ball numbered 1, keeping the ball numbered 2 at hand.\nDiscard the ball numbered 1, keeping the ball numbered 2 at hand.\n- Since the maximum value of the integers written on the blackboard is not 5 or greater, Alice obtains a score of 2, the number of the ball finally kept at hand.\nSince the maximum value of the integers written on the blackboard is not 5 or greater, Alice obtains a score of 2, the number of the ball finally kept at hand.\nThis scenario is not necessarily the result of Alice acting to maximize the expected value of her score.\nThe sought expected value is \\dfrac{5}{3} \\bmod{998244353}=665496237.\nSAMPLE INPUT 2\n```\n10 10\n```\nSAMPLE OUTPUT 2\n```\n0\n```\nSAMPLE INPUT 3\n```\n30 40\n```\nSAMPLE OUTPUT 3\n```\n377125280\n```",
+    "rating": 3500,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "A. AtCoder Reverse Contest",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_a",
+    "description": "Score : 400 points\nPROBLEM STATEMENT\nFor a string S consisting of uppercase English letters, let f(S) be the maximum number of times the following operation can be performed when it is repeated zero or more times.\n- Choose one occurrence of the substring ARC and replace it with CRA.\nFor example, for S= ARARC, f(S)=2 (the operations ARARC \\to ARCRA \\to CRARA can be performed, and this is the maximum).\nYou are given an integer X between 0 and 600 (inclusive).\nFind one string S consisting of uppercase English letters, of length between 1 and 100 (inclusive), satisfying f(S)=X.\nIt can be proved that such a string always exists under the constraints.\nCONSTRAINTS\n- 0\\le X\\le 600\n- The input value is an integer.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nX\n```\nOUTPUT\nOutput one string S consisting of uppercase English letters, of length between 1 and 100 (inclusive), satisfying f(S)=X.\nIf there are multiple such strings S, any of them will be accepted.\nSAMPLE INPUT 1\n```\n2\n```\nSAMPLE OUTPUT 1\n```\nARARC\n```\nS= ARARC is a string of length 5 consisting of uppercase English letters, satisfying f(S)=2. Thus, outputting ARARC will be accepted.\nBesides this, ARCXXXARC, for example, will also be accepted.\nSAMPLE INPUT 2\n```\n0\n```\nSAMPLE OUTPUT 2\n```\nATCODER\n```\nSAMPLE INPUT 3\n```\n3\n```\nSAMPLE OUTPUT 3\n```\nARARCDARC\n```",
+    "rating": 1184,
+    "difficulty": "easy",
+    "tags": []
+  },
+  {
+    "title": "B. Halving Subtraction",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_b",
+    "description": "Score : 500 points\nPROBLEM STATEMENT\nYou are given a length-N sequence of non-negative integers A=(A_1,A_2,\\dots,A_N).\nYou can perform the following operation on A any number of times, possibly zero:\n- Choose a positive integer x_0, and set x=x_0. Then, for i=1,2,\\ldots,N in this order, do the following:\nSubtract x from A_i, and replace x with \\displaystyle \\left\\lfloor \\frac x2\\right\\rfloor.\n- Subtract x from A_i, and replace x with \\displaystyle \\left\\lfloor \\frac x2\\right\\rfloor.\nDetermine whether it is possible to make all elements of A equal to 0, and if it is possible, find the minimum number of operations required to do so.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1\\le T\\le 10^4\n- 1\\le N\\le 30\n- 0\\le A_i\\le 10^9\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\text{case}_1\n\\text{case}_2\n\\vdots\n\\text{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 A_2 \\ldots A_N\n```\nOUTPUT\nOutput the answers for the test cases in order, separated by newlines.\nFor each test case, if it is possible to make all elements of A equal to 0, output the minimum number of operations required to do so; if it is not possible, output -1.\nSAMPLE INPUT 1\n```\n4\n2\n10 4\n2\n0 1\n3\n0 0 0\n5\n16 7 2 1 0\n```\nSAMPLE OUTPUT 1\n```\n2\n-1\n0\n3\n```\nConsider the first test case.\nBy performing the operations as follows, you can make all elements of A equal to 0 in two operations:\n- Choose x_0=3. A=(10,4) becomes A=(7,3).\n- Choose x_0=7. A=(7,3) becomes A=(0,0).\nIt is impossible to make all elements of A equal to 0 in fewer than two operations, so output 2 on the first line.",
+    "rating": 1540,
+    "difficulty": "medium",
+    "tags": []
+  },
+  {
+    "title": "C. Sum of Average 2",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_c",
+    "description": "Score : 500 points\nPROBLEM STATEMENT\nYou are given a length-N sequence of positive integers A=(A_1,A_2,\\ldots,A_N).\nFind the minimum possible value of \\displaystyle \\sum_{i=1}^{N-1}\\left\\lfloor\\frac{A_i+A_{i+1}}2 \\right\\rfloor after rearranging A in any order.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1\\le T\\le 10^5\n- 2\\le N\\le 2\\times 10^5\n- 1\\le A_i\\le 10^9\n- The sum of N over all test cases is at most 2\\times 10^5.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\text{case}_1\n\\text{case}_2\n\\vdots\n\\text{case}_T\n```\nEach test case is given in the following format:\n```\nN\nA_1 A_2 \\ldots A_N\n```\nOUTPUT\nOutput the answers for the test cases in order, separated by newlines.\nSAMPLE INPUT 1\n```\n4\n4\n1 2 4 3\n3\n4 4 4\n5\n3 1 4 1 5\n10\n278117031 167642909 517897721 148434323 567739597 319926999 481642530 659199879 252516557 49913403\n```\nSAMPLE OUTPUT 1\n```\n5\n8\n9\n2829561210\n```\nConsider the first test case.\nFor example, rearranging A as (3,2,1,4) gives \\displaystyle \\sum_{i=1}^{N-1}\\left\\lfloor\\frac{A_i+A_{i+1}}2 \\right\\rfloor=\\left\\lfloor\\frac52\\right\\rfloor+\\left\\lfloor\\frac32\\right\\rfloor+\\left\\lfloor\\frac52\\right\\rfloor=5.\nNo matter how A is rearranged, the value of \\displaystyle \\sum_{i=1}^{N-1}\\left\\lfloor\\frac{A_i+A_{i+1}}2 \\right\\rfloor is at least 5, so the answer is 5.",
+    "rating": 1444,
+    "difficulty": "medium",
+    "tags": []
+  },
+  {
+    "title": "D. Nim_k ?",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_d",
+    "description": "Score : 600 points\nPROBLEM STATEMENT\nThere are K+1 piles of stones. The i-th pile has A_i stones.\nAlice and Bob play a game. In this game, they alternately take turns with Alice moving first.\nOn each turn, the following operation is performed exactly K times.\n- Choose a pile with one or more stones, and remove one or more stones from it. Here, the same pile may be chosen multiple times within the same turn.\nThe player who is unable to perform the operation K times on their own turn loses the game. Which player wins when both players play optimally?\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1 \\leq T \\leq 2 \\times 10^5\n- 1 \\leq K \\leq 2 \\times 10^5\n- 1 \\leq A_i \\leq 10^9\n- The sum of K over all test cases is at most 2 \\times 10^5.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case \\mathrm{case}_t is given in the following format:\n```\nK\nA_1 A_2 \\dots A_{K+1}\n```\nOUTPUT\nOutput T lines. The i-th line should contain Alice if Alice wins when both players play optimally for the i-th test case, and Bob if Bob wins.\nSAMPLE INPUT 1\n```\n3\n2\n1 2 3\n1\n4 4\n9\n1 2 3 4 5 6 7 8 9 10\n```\nSAMPLE OUTPUT 1\n```\nAlice\nBob\nAlice\n```\nConsider the first test case.\nFor example, suppose Alice performs the following operations on her first turn.\n- Choose the second pile, and remove two stones from it. The number of stones in the second pile becomes 0.\n- Choose the third pile, and remove three stones from it. The number of stones in the third pile becomes 0.\nAfter her turn ends, only one stone remains. Therefore, Bob cannot perform the operation twice, so Alice wins.\nIn the second test case, every time Alice removes stones from one pile, Bob can remove the same number of stones from the other pile. By acting in this way, Bob can win.",
+    "rating": 2040,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "E. Taka and Hashi",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_e",
+    "description": "Score : 600 points\nPROBLEM STATEMENT\nTakahashi is known for being able to split into the famous comedy duo \"Taka and Hashi\", that is, Taka and Hashi. When Taka and Hashi merge, they return to being the original Takahashi.\nThere is a connected undirected graph with N vertices and M edges, and each edge is labeled with 1, 2, or 3. The i-th edge connects vertices u_i and v_i, and is labeled l_i. The graph does not contain self-loops, but may contain multi-edges.\nEach edge can be traversed by only one of Takahashi, Taka, and Hashi, and an edge labeled 1, 2, or 3 can be traversed only by Takahashi, Taka, or Hashi, respectively.\nInitially, Takahashi is at vertex 1. Takahashi and the others can perform the following operations in any order, zero or more times.\n- Takahashi splits into Taka and Hashi at the vertex where he currently is. At this point, both Taka and Hashi are at that vertex.\n- One of the currently existing people moves by traversing one edge that they are able to traverse.\n- When Taka and Hashi are at the same vertex, they merge at that vertex and return to being Takahashi.\nEnumerate, in ascending order, all vertices where Takahashi can be after performing a sequence of operations.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1 \\leq T \\leq 10^5\n- 2 \\leq N \\leq 2 \\times 10^5\n- N-1 \\leq M \\leq 2 \\times 10^5\n- 1 \\leq u_i \\lt v_i \\leq N\n- 1 \\leq l_i \\leq 3\n- The given graph is connected.\n- The sum of N over all test cases is at most 2 \\times 10^5.\n- The sum of M over all test cases is at most 2 \\times 10^5.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\mathrm{case}_1\n\\mathrm{case}_2\n\\vdots\n\\mathrm{case}_T\n```\nEach test case \\mathrm{case}_t is given in the following format:\n```\nN M\nu_1 v_1 l_1\nu_2 v_2 l_2\n\\vdots\nu_M v_M l_M\n```\nOUTPUT\nOutput 2T lines.\nFor each test case, letting a_1,a_2,\\dots,a_k be the sequence of numbers of the vertices satisfying the condition, listed in ascending order, output them in the following format:\n```\nk\na_1 a_2 \\dots a_k\n```\nSAMPLE INPUT 1\n```\n3\n5 5\n1 2 1\n2 3 2\n3 4 2\n2 4 3\n4 5 1\n8 15\n1 3 3\n1 5 2\n1 5 3\n1 7 1\n2 3 2\n2 4 1\n2 5 3\n2 6 1\n2 7 3\n2 8 1\n3 4 3\n3 5 3\n4 7 2\n5 6 1\n6 7 1\n10 13\n1 3 2\n1 4 1\n1 6 1\n2 7 2\n2 8 2\n3 6 2\n3 9 2\n4 5 3\n4 7 2\n4 9 2\n5 8 2\n5 10 3\n6 7 2\n```\nSAMPLE OUTPUT 1\n```\n4\n1 2 4 5\n8\n1 2 3 4 5 6 7 8\n4\n1 4 5 6\n```\nConsider the first test case.\nTakahashi can move from vertex 1 to vertex 2 by traversing an edge labeled 1. After splitting into Taka and Hashi at vertex 2, Taka moves 2 \\to 3 \\to 4 and Hashi moves 2 \\to 4, and by merging at vertex 4, it is possible to make Takahashi be at vertex 4. Furthermore, Takahashi can move to vertex 5 by traversing an edge labeled 1.\nIt is impossible to make Takahashi be at vertex 3, so the vertices satisfying the condition are 1,2,4,5.",
+    "rating": 2154,
+    "difficulty": "hard",
+    "tags": []
+  },
+  {
+    "title": "F. Angst for All Pairs 2",
+    "url": "https://atcoder.jp/contests/arc229/tasks/arc229_f",
+    "description": "Score : 600 points\nPROBLEM STATEMENT\nYou are given a positive integer N and a length-N sequence of positive integers C=(C_1,C_2,\\ldots,C_N).\nYou want to prepare one or more cards, as many as you like, and write one integer between 1 and N (inclusive) on each of the front and back sides of each card, so that the following condition is satisfied.\n- No matter which distinct integers x and y between 1 and N (inclusive) are chosen, there exists at least one card satisfying the following.\nExactly one of x and y is written on at least one side of that card.\n- Exactly one of x and y is written on at least one side of that card.\nIt is allowed to write the same integer on the front and back of a single card.\nHere, the cost of writing a on the front and b on the back of a card is C_a+C_b.\nFind the minimum total cost required to satisfy the condition.\nYou are given T test cases; solve each of them.\nCONSTRAINTS\n- 1\\le T\\le 10^5\n- 2\\le N\\le 2\\times 10^5\n- 1\\le C_i\\le 10^9\n- The sum of N over all test cases is at most 2\\times 10^5.\n- All input values are integers.\nINPUT\nThe input is given from Standard Input in the following format:\n```\nT\n\\text{case}_1\n\\text{case}_2\n\\vdots\n\\text{case}_T\n```\nEach test case is given in the following format:\n```\nN\nC_1 C_2 \\ldots C_N\n```\nOUTPUT\nOutput the answers for the test cases in order, separated by newlines.\nSAMPLE INPUT 1\n```\n3\n3\n3 2 5\n4\n5 6 7 8\n7\n12 42 21 10 29 33 18\n```\nSAMPLE OUTPUT 1\n```\n9\n23\n145\n```\nConsider the first test case.\nBy creating a card with 1 written on the front and 2 on the back, and a card with 2 written on the front and 2 on the back, the condition can be satisfied.\nThe total cost in this case is 3+2+2+2=9. It is impossible to satisfy the condition with a total cost less than 9, so output 9 on the first line.",
+    "rating": 2452,
+    "difficulty": "hard",
+    "tags": []
   }
 ]
