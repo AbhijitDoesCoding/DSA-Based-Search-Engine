@@ -7,7 +7,7 @@
 import fs from "fs";
 import path from "path";
 import * as cheerio from "cheerio";
-import { delay, getArgInt, atcoderDifficultyToRating, ratingToDifficulty, safeHttpUrl } from "./utils/textClean.js";
+import { delay, getArgInt, atcoderDifficultyToRating, ratingToDifficulty, safeHttpUrl, isEnglishProblem, cleanTitle } from "./utils/textClean.js";
 
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; DSASearchEngine/3.0)",
@@ -97,14 +97,15 @@ async function scrapeAtCoder() {
       const html = await res.text();
       const $ = cheerio.load(html);
       const description = formatStatement($);
-      if (!description) continue;
+      const title = cleanTitle(prob.title || $("span.h2").first().text().trim());
+      if (!description || !isEnglishProblem(title, description)) continue;
 
       consecutiveFails = 0;
       const rawDiff = Object.hasOwn(models, prob.id) ? models[prob.id]?.difficulty : null;
       const rating = typeof rawDiff === "number" ? atcoderDifficultyToRating(rawDiff) : null;
 
       output.push({
-        title: prob.title || $("span.h2").first().text().trim(),
+        title,
         url,
         description,
         rating,

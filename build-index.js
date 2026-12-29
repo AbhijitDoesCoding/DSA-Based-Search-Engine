@@ -14,7 +14,9 @@ import { embedBatch, EMBEDDING_DIM } from "./utils/embed.js";
 import { saveIndex, loadIndex } from "./utils/vectorStore.js";
 import {
   cleanExcerpt,
+  cleanTitle,
   detectPlatform,
+  isEnglishProblem,
   normalizeTags,
   ratingToDifficulty,
   leetcodeDifficultyToRating,
@@ -43,7 +45,7 @@ function buildMetaEntry(problem, id) {
 
   return {
     id,
-    title: problem.title,
+    title: cleanTitle(problem.title),
     url: problem.url,
     platform,
     excerpt: cleanExcerpt(problem.description || "", problem.title, 220),
@@ -74,7 +76,9 @@ async function buildVectorIndex() {
 
     if (existing) {
       const existingUrls = new Set(existing.metadata.map((m) => m.url));
-      const newProblems = problems.filter((p) => p.url && !existingUrls.has(p.url));
+      const newProblems = problems.filter(
+        (p) => p.url && !existingUrls.has(p.url) && isEnglishProblem(p.title, p.description)
+      );
 
       if (newProblems.length === 0) {
         console.log("✅ Index is already up to date — 0 new problems to embed.\n");

@@ -7,7 +7,7 @@
 import fs from "fs";
 import path from "path";
 import * as cheerio from "cheerio";
-import { delay, getArgInt, normalizeTags, ratingToDifficulty, safeHttpUrl } from "./utils/textClean.js";
+import { delay, getArgInt, normalizeTags, ratingToDifficulty, safeHttpUrl, isEnglishProblem, cleanTitle } from "./utils/textClean.js";
 
 const MAX_NEW = getArgInt("--max-new", Infinity, 500);
 const MAX_CONSECUTIVE_FAILS = 8;
@@ -98,14 +98,22 @@ async function scrape() {
         continue;
       }
 
+      const description = formatCFStatement(statement, $);
+      const title = cleanTitle(problem.name);
+      if (!isEnglishProblem(title, description)) {
+        console.log(`Skip (non-English): ${url}`);
+        await delay(800);
+        continue;
+      }
+
       consecutiveFails = 0;
       const rating = typeof problem.rating === "number" ? problem.rating : null;
       const key = `${problem.contestId}${String(problem.index).toUpperCase()}`;
 
       output.push({
-        title: problem.name,
+        title,
         url,
-        description: formatCFStatement(statement, $),
+        description,
         rating,
         difficulty: ratingToDifficulty(rating),
         tags: normalizeTags(problem.tags),

@@ -86,6 +86,30 @@ const TAG_ALIASES = Object.freeze(Object.assign(Object.create(null), {
 
 export const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
+const NON_ENGLISH_RE = /[\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF\u0900-\u097F]/;
+
+/**
+ * Returns false if a problem title/body is non-English or says statement unavailable in English.
+ */
+export function isEnglishProblem(title = "", text = "") {
+  const combined = `${title} ${text}`;
+  if (/statement is not available in english/i.test(combined)) return false;
+  if (/ограничение по времени/i.test(combined)) return false;
+  if (NON_ENGLISH_RE.test(String(title))) return false;
+  if (NON_ENGLISH_RE.test(String(text).slice(0, 400))) return false;
+  return true;
+}
+
+/**
+ * Clean scraped title noise (e.g. AtCoder "\n\t\t\tEditorial" suffix).
+ */
+export function cleanTitle(title = "") {
+  return String(title)
+    .replace(/\s+Editorial\s*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /**
  * Validate and return a safe https:// or http:// URL string, or null.
  */
