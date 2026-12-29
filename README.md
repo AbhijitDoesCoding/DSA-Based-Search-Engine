@@ -10,7 +10,7 @@
 
 | Area | V2 | V3 |
 |---|---|---|
-| **Retrieval** | Vector-only (`all-MiniLM-L6-v2`) | **Hybrid: BM25 + Float32Array Vector (RRF)** |
+| **Retrieval** | Vector-only (`all-MiniLM-L6-v2`) | **Hybrid: BM25 + `bge-small-en-v1.5` Vector (RRF)** |
 | **Metadata** | Title + raw noisy excerpt | **99.9% enriched** (8,251/8,258) ratings, difficulties, topic tags, AC rates, clean excerpts |
 | **Discovery** | Search box only | **Find Similar** (zero-cost vector neighbors) + **For You (Next 5)** cross-platform recommender |
 | **Indexing** | Full rebuild only (~10–20 min) | **Incremental mode** (`--incremental`) embeds only new URLs in seconds |
@@ -19,17 +19,19 @@
 
 ---
 
-## 📊 Real Retrieval Benchmark (`npm run eval`)
+## 📊 Real Retrieval & Model Bake-Off Benchmark (`npm run eval`)
 
-Measured on **8,258 indexed problems** across 16 realistic DSA queries (exact titles, conceptual queries, and rated tag queries like `"1800 dp trees"`):
+Measured on **8,258 indexed problems** across **24 realistic DSA queries** (exact titles, rated tag queries like `"1800 dp trees"`, and conceptual paraphrase queries with no exact title overlap):
 
 | Method | Hit@5 | Hit@10 | MRR@10 | Avg Latency |
 |---|---:|---:|---:|---:|
-| **BM25 (Keyword)** | 100.0% | 100.0% | 0.869 | 0.9ms |
-| **Vector (`all-MiniLM-L6-v2`)** | 75.0% | 81.3% | 0.651 | 15.1ms (incl. embed) |
-| **Hybrid (BM25 + Vector RRF)** | **93.8%** | **100.0%** | **0.866** | **0.3ms (fusion)** |
+| **BM25 (Keyword)** | 95.8% | 100.0% | 0.796 | 0.7ms |
+| **Vector (`all-MiniLM-L6-v2`)** | 79.2% | 83.3% | 0.674 | 15.3ms (incl. embed) |
+| **Vector (`bge-small-en-v1.5`)** | 95.8% | 95.8% | **0.906** | **12.5ms (incl. embed)** |
+| **Hybrid (BM25 + MiniLM RRF)** | 91.7% | 100.0% | 0.815 | 0.1ms (fusion) |
+| **Hybrid (BM25 + BGE-small RRF)** | **95.8%** | **100.0%** | **0.856** | **0.1ms (fusion)** |
 
-> **Why Hybrid matters:** Vector-only search completely missed exact titles like `"Two Sum"` and numeric/tag queries like `"1800 dp trees"` (`MRR 0.00`). Fusing BM25 + dense vectors via Reciprocal Rank Fusion lifted `Hit@10` from **81.3% → 100.0%** and `MRR@10` from **0.651 → 0.866** while keeping semantic recall on natural-language problem descriptions.
+> **Why we upgraded to `bge-small-en-v1.5`:** Same 384-dim index size (~12.6 MB `vectors.bin`), **faster** inference (`12.5ms` vs `15.3ms`), **+34.4% Vector MRR@10** (`0.674 → 0.906`), and paired with BM25 via Reciprocal Rank Fusion we hit **100.0% Hit@10** across exact titles, numeric/tag queries, and conceptual paraphrases.
 
 ---
 
@@ -123,7 +125,7 @@ npm run scrape                   # Scrape all platforms and merge
 ## 🛠️ Tech Stack
 
 - **Backend:** Node.js, Express 5
-- **Embeddings:** `@xenova/transformers` (`all-MiniLM-L6-v2`, 384-dim quantized ONNX, fully local)
+- **Embeddings:** `@xenova/transformers` (`bge-small-en-v1.5`, 384-dim quantized ONNX, CLS pooling + query prefix, fully local)
 - **Retrieval:** Pure-JS BM25 + contiguous `Float32Array` vector index fused via RRF
 - **Automation:** GitHub Actions scheduled weekly sync (delta-only)
 - **Frontend:** Vanilla HTML/CSS/JS
