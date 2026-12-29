@@ -114,6 +114,7 @@ code {
 }
 
 .brand-mark {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -125,6 +126,142 @@ code {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
+  overflow: hidden;
+  transition: color 0.25s ease;
+}
+
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.brand-mark span,
+.brand:hover .brand-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.brand:hover .brand-mark {
+  color: #111;
+}
+
+.brand:hover .brand-mark::before {
+  transform: scaleY(1);
+}
+
+/* ============================= */
+/* LAUNCH SPLASH LOADER (/_ fill from V3) */
+/* ============================= */
+
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 1;
+  pointer-events: all;
+  transition: opacity 0.28s ease;
+}
+
+.splash-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-mark {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  transform: scale(0.88);
+  opacity: 0;
+}
+
+.splash-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+
+.splash-glyph {
+  position: relative;
+  z-index: 1;
+}
+
+.splash-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+}
+
+.splash-overlay.is-playing .splash-mark {
+  animation: splashPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-overlay.is-playing .splash-fill {
+  animation: splashRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+.splash-overlay.is-playing .splash-glyph {
+  animation: splashInk 0.2s ease 0.24s forwards;
+}
+
+.splash-overlay.is-playing .splash-label {
+  animation: splashLabelIn 0.25s ease 0.18s forwards;
+}
+
+@keyframes splashPop {
+  from { transform: scale(0.82); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes splashRise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes splashInk {
+  from { color: var(--accent); }
+  to { color: #111111; }
+}
+
+@keyframes splashLabelIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-overlay { display: none !important; }
+  .brand-mark::before { transition: none; }
 }
 
 .nav-right {

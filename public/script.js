@@ -599,8 +599,30 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ─────────────────────────────────────────────
-// Init (+ support /app?q=... and /app#recommend handoffs from /)
+// Init (+ /_ launch loader + /app?q=... and /app#recommend handoffs from /)
 // ─────────────────────────────────────────────
+
+const appSplash = document.getElementById("splash-loader");
+const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let showAppSplash = false;
+try {
+  if (sessionStorage.getItem("dsa_nav_splash") === "1") {
+    sessionStorage.removeItem("dsa_nav_splash");
+    showAppSplash = true;
+  } else if (sessionStorage.getItem("dsa_intro_seen") !== "1") {
+    sessionStorage.setItem("dsa_intro_seen", "1");
+    showAppSplash = true;
+  }
+} catch {}
+
+if (appSplash && showAppSplash && !prefersReducedMotion) {
+  appSplash.classList.remove("is-hidden");
+  appSplash.classList.add("is-playing");
+  window.setTimeout(() => {
+    appSplash.classList.add("is-hidden");
+    appSplash.classList.remove("is-playing");
+  }, 680);
+}
 
 renderChipRow();
 loadStatsAndFacets().then(() => {
