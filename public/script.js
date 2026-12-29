@@ -97,7 +97,7 @@ function switchTab(tabName) {
     btn.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.getElementById("tab-search").classList.toggle("hidden", tabName !== "search");
-  document.getElementById("tab-foryou").classList.toggle("hidden", tabName !== "foryou");
+  document.getElementById("tab-recommend").classList.toggle("hidden", tabName !== "recommend");
 }
 
 tabButtons.forEach((btn, i) => {
@@ -410,7 +410,7 @@ async function runFindSimilar({ url, id }) {
 }
 
 // ─────────────────────────────────────────────
-// Recommender ("For You" Tab)
+// Recommender ("Recommend" Tab)
 // ─────────────────────────────────────────────
 
 recForm.addEventListener("submit", async (e) => {
@@ -599,13 +599,13 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ─────────────────────────────────────────────
-// Init (+ support /app?q=... and /app#foryou handoffs from /)
+// Init (+ support /app?q=... and /app#recommend handoffs from /)
 // ─────────────────────────────────────────────
 
 renderChipRow();
 loadStatsAndFacets().then(() => {
-  if (window.location.hash === "#foryou") {
-    switchTab("foryou");
+  if (window.location.hash === "#recommend") {
+    switchTab("recommend");
     return;
   }
   const params = new URLSearchParams(window.location.search);

@@ -714,7 +714,7 @@ select:focus { border-color: var(--accent); color: var(--text); }
   margin-top: 20px;
 }
 
-/* FOR YOU */
+/* RECOMMEND */
 .rec-form-wrap { margin-bottom: 22px; }
 .rec-intro { margin: 0 0 14px; color: var(--text-secondary); font-size: 0.86rem; }
 

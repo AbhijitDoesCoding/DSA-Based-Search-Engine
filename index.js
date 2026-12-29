@@ -3,7 +3,7 @@
  *
  * Serves:
  *   GET  /          -> Landing page (public/index.html)
- *   GET  /app       -> Hybrid Search & For You workspace (public/app.html)
+ *   GET  /app       -> Search & Recommend workspace (public/app.html)
  *   GET  /docs      -> Architecture docs (public/docs.html)
  *   POST /search    -> Hybrid BM25 + Vector (RRF) search with strict validation
  *   POST /similar   -> Zero-cost nearest-neighbor lookup via stored vectors

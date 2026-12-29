@@ -11,7 +11,7 @@
 - **Landing Page (`/`)**: Minimal technical landing page with inline search handoff (`/app?q=...`), live corpus count, benchmark table, and pipeline overview.
 - **Hybrid Search (`/app`)**: Runs field-weighted BM25 (`title 3x`, `tags 2.2x`, `rating 1.5x`, `excerpt 1x`) and quantized `bge-small-en-v1.5` dense vectors (`CLS` pooling, 384-dim) fused with Reciprocal Rank Fusion (`k=60`). Filter by platform, difficulty, and deduplicated topic tag.
 - **Find Similar**: Zero-cost nearest-neighbor lookup directly from `vectors.bin` (~20ms).
-- **For You Recommender (`/app#foryou`)**: Enter any combo of **Codeforces**, **LeetCode**, and **AtCoder** handles to build a unified skill profile (`800–3500` scale), identify weak topics, and pick 5 unattempted, semantically diverse growth-zone problems.
+- **Recommend (`/app#recommend`)**: Enter any combo of **Codeforces**, **LeetCode**, and **AtCoder** handles to build a unified skill profile (`800–3500` scale), identify weak topics, and pick 5 unattempted, semantically diverse growth-zone problems.
 - **Weekly Auto-Sync (`.github/workflows/sync-problems.yml`)**: Every Sunday at `03:00 UTC`, scrapes new problems with consecutive-failure circuit breakers, embeds only the delta (`build-index.js --incremental`), refreshes metadata (`utils/enrichMetadata.js`), validates HTTPS URLs & counts, and commits to `main`.
 
 ---
@@ -48,7 +48,7 @@ DSA-Based-Search-Engine/
 ├── public/                              # Sole HTTP-exposed directory
 │   ├── index.html                       # Landing page (/)
 │   ├── landing.js                       # Stats hydration & "/" shortcut
-│   ├── app.html                         # Search + For You workspace (/app)
+│   ├── app.html                         # Search + Recommend workspace (/app)
 │   ├── script.js                        # XSS-hardened client logic
 │   ├── docs.html                        # Architecture docs (/docs)
 │   └── styles.css                       # Shared charcoal + #f97316 industrial theme
