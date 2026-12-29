@@ -7,24 +7,23 @@ on:
   workflow_dispatch:
     inputs:
       max_new:
-        description: "Max new problems to scrape per platform"
+        description: "Max new problems to scrape per platform (1-100)"
         required: false
         default: "30"
-
-permissions:
-  contents: write
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
           cache: "npm"
@@ -32,15 +31,19 @@ jobs:
       - name: Install dependencies
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
-        run: npm install --no-audit --no-fund --prefer-offline
+        run: npm ci --no-audit --no-fund
 
       - name: Scrape latest problems (delta-only)
         env:
           MAX_NEW: ${{ github.event.inputs.max_new || '30' }}
         run: |
-          node scrapeCodeforces.js --max-new="$MAX_NEW" || true
-          node scrapeAtcoder.js --max-new="$MAX_NEW" || true
-          node scrapeCses.js || true
+          if ! [[ "$MAX_NEW" =~ ^[0-9]+$ ]] || [ "$MAX_NEW" -lt 1 ] || [ "$MAX_NEW" -gt 100 ]; then
+            echo "Invalid MAX_NEW value, clamping to 30"
+            MAX_NEW=30
+          fi
+          node scrapeCodeforces.js --max-new="$MAX_NEW"
+          node scrapeAtcoder.js --max-new="$MAX_NEW"
+          node scrapeCses.js --max-new="$MAX_NEW"
           node utils/merge.js
 
       - name: Incrementally embed new problems
@@ -48,6 +51,19 @@ jobs:
 
       - name: Refresh metadata & clean excerpts (CF, AtCoder, LeetCode APIs)
         run: node utils/enrichMetadata.js
+
+      - name: Validate index URLs and integrity before commit
+        run: |
+          node -e "
+            import fs from 'fs';
+            const m = JSON.parse(fs.readFileSync('./corpus/vector-index/metadata.json','utf8'));
+            if (!Array.isArray(m.metadata) || m.metadata.length !== m.count) throw new Error('metadata count mismatch');
+            for (const row of m.metadata) {
+              const u = new URL(row.url);
+              if (u.protocol !== 'https:') throw new Error('Non-HTTPS URL: ' + row.url);
+            }
+            console.log('Validated ' + m.count + ' HTTPS records.');
+          "
 
       - name: Commit updated corpus and vector index
         run: |
