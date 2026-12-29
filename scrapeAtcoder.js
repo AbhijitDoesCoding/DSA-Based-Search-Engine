@@ -81,9 +81,15 @@ async function scrapeAtCoder() {
   const scraped = new Set(existing.map((p) => p.url));
   const output = [...existing];
   let added = 0;
+  let consecutiveFails = 0;
+  const MAX_CONSECUTIVE_FAILS = 8;
 
   for (const prob of candidates) {
     if (added >= MAX_NEW) break;
+    if (consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
+      console.log(`⚠️ Stopping early after ${consecutiveFails} consecutive failures.`);
+      break;
+    }
 
     const url = `https://atcoder.jp/contests/${prob.contest_id}/tasks/${prob.id}`;
     if (scraped.has(url)) continue;
@@ -93,12 +99,17 @@ async function scrapeAtCoder() {
         headers: HEADERS,
         signal: AbortSignal.timeout(10000),
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        consecutiveFails++;
+        continue;
+      }
 
       const html = await res.text();
       const $ = cheerio.load(html);
       const description = formatStatement($);
       if (!description) continue;
+
+      consecutiveFails = 0;
 
       const rawDiff = models[prob.id]?.difficulty;
       const rating = typeof rawDiff === "number" ? atcoderDifficultyToRating(rawDiff) : null;

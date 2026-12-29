@@ -79,9 +79,15 @@ async function scrape() {
   const scraped = new Set(existing.map((p) => p.url));
   const output = [...existing];
   let added = 0;
+  let consecutiveFails = 0;
+  const MAX_CONSECUTIVE_FAILS = 8;
 
   for (const problem of problemsMeta) {
     if (added >= MAX_NEW) break;
+    if (consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
+      console.log(`⚠️ Stopping early after ${consecutiveFails} consecutive failures (likely IP block/403).`);
+      break;
+    }
 
     const url = `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}?locale=en`;
     if (scraped.has(url)) continue;
@@ -97,16 +103,21 @@ async function scrape() {
       });
 
       if (!res.ok) {
-        console.log(`❌ Skip (${res.status}): ${url}`);
-        await delay(2500);
+        consecutiveFails++;
+        console.log(`❌ Skip (${res.status}) [${consecutiveFails}/${MAX_CONSECUTIVE_FAILS}]: ${url}`);
+        await delay(2000);
         continue;
       }
 
       const html = await res.text();
       const $ = cheerio.load(html);
       const statement = $(".problem-statement");
-      if (!statement.length) continue;
+      if (!statement.length) {
+        consecutiveFails++;
+        continue;
+      }
 
+      consecutiveFails = 0;
       const description = formatCFStatement(statement, $);
       const rating = typeof problem.rating === "number" ? problem.rating : null;
       const key = `${problem.contestId}${String(problem.index).toUpperCase()}`;
