@@ -1,0 +1,61 @@
+name: Weekly Problem Sync & Incremental Index
+
+on:
+  schedule:
+    # Runs every Sunday at 03:00 UTC
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      max_new:
+        description: "Max new problems to scrape per platform"
+        required: false
+        default: "30"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Scrape latest problems (delta-only)
+        env:
+          MAX_NEW: ${{ github.event.inputs.max_new || '30' }}
+        run: |
+          node scrapeCodeforces.js --max-new="$MAX_NEW" || true
+          node scrapeAtcoder.js --max-new="$MAX_NEW" || true
+          node scrapeCses.js || true
+          node utils/merge.js
+
+      - name: Incrementally embed new problems
+        run: node build-index.js --incremental
+
+      - name: Refresh metadata & clean excerpts (CF, AtCoder, LeetCode APIs)
+        run: node utils/enrichMetadata.js
+
+      - name: Commit updated corpus and vector index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add corpus/ problem-set/
+          if git diff --cached --quiet; then
+            echo "No new problems or metadata changes."
+          else
+            COUNT=$(node -e "import fs from 'fs'; console.log(JSON.parse(fs.readFileSync('./corpus/vector-index/metadata.json','utf8')).count)")
+            git commit -m "chore(sync): auto-sync problem index (${COUNT} problems)"
+            git push
+          fi
