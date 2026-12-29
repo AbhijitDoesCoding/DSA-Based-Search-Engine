@@ -1,88 +1,133 @@
-# DSA Search Engine
+# DSA Search Engine V3 — Hybrid Search & Cross-Platform Recommender
 
-A high-performance, industrial-style search engine for Data Structures and Algorithms (DSA) problems. Instantly search and filter over 8,000+ problems across multiple competitive programming platforms with a semantic, relevance-first approach.
+> **V3 upgrade:** Evolved from a static semantic search box into a **self-updating hybrid retrieval engine (BM25 + Dense Vector RRF)** with a **multi-profile cross-platform problem recommender** across Codeforces, LeetCode, AtCoder, and CSES — zero paid APIs required.
 
-## ✨ Features
-- **Fast Search:** Indexed with TF-IDF and ranked using Cosine Similarity for high relevance.
-- **Multi-Platform:** Search problems from **Codeforces**, **LeetCode**, **AtCoder**, and **CSES**.
-- **Developer Tool Aesthetic:** Modern, high-contrast dark theme inspired by professional engineering software.
-- **Smart Filtering:** Dynamic platform filtering and sorting (relevance, title).
-- **History Tracking:** Quick access to your recent searches.
-- **Performance Optimized:** Paginated results for smooth browsing of large result sets (~50ms query time).
-
-## 🛠️ Tech Stack
-- **Backend:** Node.js, Express
-- **Search Logic:** TF-IDF (Natural library), Cosine Similarity
-- **Frontend:** HTML5, CSS3 (Modern Dark), Vanilla JavaScript
-- **Styling:** Custom CSS with CSS Variables, Matte Charcoal background, Grid textures, and industrial orange accents.
-
-## 🚀 Getting Started
-
-### 1. Install Dependencies
-```bash
-npm install
-```
-
-### 2. Prepare Data (Optional)
-If you have new problem sets, place them in `problem-set/` and run the merge utility:
-```bash
-node utils/merge.js
-```
-
-### 3. Run the Server
-```bash
-node index.js
-```
-The server will start at `http://localhost:3000`. It will build the search index on startup (this may take a few seconds).
-
-## 🎯 Why TF–IDF?
-
-When you search for “tree,” you’ll get results mentioning “tree” everywhere—even in generic posts. TF–IDF down-weights common words and boosts terms that are important in a particular document but rare across the corpus.
-
-**Example:** In a collection of math problems, “array” appears frequently (low weight), but “quicksort” appears in few documents (high weight).
-
-### 🧮 Term Frequency (TF)
-- **Definition:** How often a term appears in a document, normalized by document length.
-- **Formula:** `TF(t,d) = (Number of times term t appears in document d) / (Total terms in d)`.
-- **Example:** If “binary” appears 3 times in a 100-word problem statement, TF = 3/100 = 0.03.
-
-### 🌍 Inverse Document Frequency (IDF)
-- **Definition:** How unique or rare a term is across all documents.
-- **Formula:** `IDF(t) = log( (Total number of documents) / (Number of documents containing term t) )`.
-- **Example:** In 1,000 problems, if “dfs” appears in 10 of them, IDF = log(1000/10) ≈ 2.
-
-### ✖️ Calculating TF–IDF
-- **Formula:** `TF–IDF(t,d) = TF(t,d) × IDF(t)`
-- **Interpretation:** A term gets a high TF–IDF if it’s frequent in one document (high TF) but rare in the corpus (high IDF).
-
-## 📚 Resources
-
-### Search Engine Logic
-- **TF–IDF on YouTube:** [Watch Tutorial](https://www.youtube.com/watch?v=ATK6fm3cYfI)
-- **Medium Tutorial:** [Read Article](https://medium.com/@abhishekjainindore24/tf-idf-in-nlp-term-frequency-inverse-document-frequency-e05b65932f1d)
-
-### Scraping & Data
-- **Puppeteer YouTube Tutorial:** [Watch Tutorial](https://www.youtube.com/watch?v=lgyszZhAZOI)
-- **Puppeteer Documentation:** [Visit Site](https://pptr.dev/)
-
-# DSA Search Engine
 🚀 **Live Demo:** [https://dsa-based-search-engine-zode.onrender.com/](https://dsa-based-search-engine-zode.onrender.com/)
 
-A high-performance, industrial-style search engine...
+---
 
-## ⚡ Optimization for Deployment
-To host this efficiently on Render's free tier (512MB RAM), the project uses:
-- **Pre-built Indexing:** The TF-IDF vectors are pre-calculated locally to reduce startup memory usage.
-- **Memory Management:** Optimized JSON parsing to handle 8,000+ problem vectors within a limited heap size.
+## ⚡ What's New in V3
 
-## 📄 Data Sources
-- **Codeforces**: 9000+ problems
-- **LeetCode**: 3000+ problems
-- **AtCoder**: 1000+ problems
-- **CSES**: 300+ problems (Problem Set)
+| Area | V2 | V3 |
+|---|---|---|
+| **Retrieval** | Vector-only (`all-MiniLM-L6-v2`) | **Hybrid: BM25 + Float32Array Vector (RRF)** |
+| **Metadata** | Title + raw noisy excerpt | **99.9% enriched** (8,251/8,258) ratings, difficulties, topic tags, AC rates, clean excerpts |
+| **Discovery** | Search box only | **Find Similar** (zero-cost vector neighbors) + **For You (Next 5)** cross-platform recommender |
+| **Indexing** | Full rebuild only (~10–20 min) | **Incremental mode** (`--incremental`) embeds only new URLs in seconds |
+| **Automation** | Manual scraping | **GitHub Actions weekly sync** (`.github/workflows/sync-problems.yml`) |
+| **Evaluation** | None | **`npm run eval`** benchmark (`Hit@5`, `Hit@10`, `MRR@10`, latency) |
 
-## 👤 Author / Links
-- **Abhijit Balpande**
-- **GitHub**: [AbhijitDoesCoding](https://github.com/AbhijitDoesCoding)
-- **LinkedIn**: [Abhijit Balpande](https://www.linkedin.com/in/abhijit-balpande/)
-- **Repository**: [DSA Search Engine](https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git)
+---
+
+## 📊 Real Retrieval Benchmark (`npm run eval`)
+
+Measured on **8,258 indexed problems** across 16 realistic DSA queries (exact titles, conceptual queries, and rated tag queries like `"1800 dp trees"`):
+
+| Method | Hit@5 | Hit@10 | MRR@10 | Avg Latency |
+|---|---:|---:|---:|---:|
+| **BM25 (Keyword)** | 100.0% | 100.0% | 0.869 | 0.9ms |
+| **Vector (`all-MiniLM-L6-v2`)** | 75.0% | 81.3% | 0.651 | 15.1ms (incl. embed) |
+| **Hybrid (BM25 + Vector RRF)** | **93.8%** | **100.0%** | **0.866** | **0.3ms (fusion)** |
+
+> **Why Hybrid matters:** Vector-only search completely missed exact titles like `"Two Sum"` and numeric/tag queries like `"1800 dp trees"` (`MRR 0.00`). Fusing BM25 + dense vectors via Reciprocal Rank Fusion lifted `Hit@10` from **81.3% → 100.0%** and `MRR@10` from **0.651 → 0.866** while keeping semantic recall on natural-language problem descriptions.
+
+---
+
+## 🎯 Cross-Platform "Next 5" Recommender (`POST /recommend`)
+
+Enter any combination of public handles — no logins or API keys required:
+- **Codeforces** (official public API): rating, max rating, full solved history, exact tags
+- **AtCoder** (Kenkoooo public API): full AC history + problem difficulty models
+- **LeetCode** (public GraphQL): Easy/Medium/Hard counts, topic tag counts, 20 recent ACs *(full solved list is private on LeetCode)*
+- **CSES**: no public user API, though CSES problems can still appear in recommendations
+
+How it picks the next 5:
+1. Maps all connected profiles onto a **unified rating scale (800–3500)**
+2. Builds a combined **tag mastery map** to spot weak/under-practiced core topics
+3. Excludes already-solved problems and targets the **growth zone** (`rating + 50` to `+350`)
+4. Uses `vectors.bin` cosine similarity to enforce **semantic diversity** across the 5 picks
+5. Returns explainable reasons on every card (e.g., weak topic + growth-zone delta)
+
+Each platform fetch is isolated with timeouts and graceful fallback — if one API is unreachable, the others still succeed.
+
+---
+
+## 🏗️ Architecture
+
+```
+DSA-Based-Search-Engine/
+├── .github/workflows/
+│   └── sync-problems.yml          # Weekly delta scrape + incremental embed + enrich
+├── corpus/
+│   ├── all-problems.json          # Merged corpus with metadata
+│   └── vector-index/
+│       ├── vectors.bin            # Packed Float32Array (8258 × 384)
+│       └── metadata.json          # Clean excerpts, ratings, difficulties, tags, lastUpdated
+├── utils/
+│   ├── bm25.js                    # Pure-JS BM25 inverted index + Reciprocal Rank Fusion
+│   ├── embed.js                   # Singleton @xenova/transformers wrapper
+│   ├── enrichMetadata.js          # Fast zero-browser CF/AtCoder/LeetCode metadata enricher
+│   ├── recommender.js             # Multi-profile cross-platform recommendation engine
+│   ├── textClean.js               # Boilerplate/LaTeX cleaner + cross-platform rating/tag maps
+│   ├── vectorStore.js             # Pure-JS Float32Array vector index + searchSimilar()
+│   └── merge.js                   # Deduplicating corpus merger
+├── build-index.js                 # Full & --incremental vector index builder
+├── eval.js                        # BM25 vs Vector vs Hybrid benchmark harness
+├── index.js                       # Express 5 API (/search, /similar, /recommend, /stats, /facets)
+├── scrapeCodeforces.js            # No contest cap + metadata + --max-new
+├── scrapeAtcoder.js               # Kenkoooo API (all ABC/ARC/AGC) + ratings + --max-new
+├── scrapeCses.js                  # CSES scraper
+├── scrapeLeetcode.js              # LeetCode scraper
+├── index.html                     # Dual-tab UI (Hybrid Search + For You)
+├── script.js                      # Frontend client with live stats, filters & Find Similar
+├── styles.css                     # Dark industrial grid theme
+└── docs.html                      # Technical documentation
+```
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git
+cd DSA-Based-Search-Engine
+npm install
+
+# Run server (uses pre-built vector index in corpus/vector-index/)
+npm start
+```
+
+### Useful Scripts
+
+```bash
+npm run enrich                   # Refresh ratings, tags, AC rates & clean excerpts (~40s)
+npm run build-index:incremental  # Embed ONLY newly added problems and append to vectors.bin
+npm run build-index              # Full rebuild from scratch
+npm run eval                     # Run BM25 vs Vector vs Hybrid retrieval benchmark
+npm run scrape                   # Scrape all platforms and merge
+```
+
+---
+
+## 🔌 API Endpoints
+
+- `POST /search` — `{ query, mode: "hybrid"|"semantic"|"keyword", platform, difficulty, tag, k }`
+- `POST /similar` — `{ url | id, k }` (zero-cost nearest neighbors from stored vectors)
+- `POST /recommend` — `{ codeforces, leetcode, atcoder, count }` (multi-profile next 5)
+- `GET /stats` — live corpus count, enriched count, platform/difficulty breakdown, `lastUpdated`
+- `GET /facets` — available platforms, difficulties, and top topic tags
+- `GET /status` — health check + index version
+
+---
+
+## 🛠️ Tech Stack
+
+- **Backend:** Node.js, Express 5
+- **Embeddings:** `@xenova/transformers` (`all-MiniLM-L6-v2`, 384-dim quantized ONNX, fully local)
+- **Retrieval:** Pure-JS BM25 + contiguous `Float32Array` vector index fused via RRF
+- **Automation:** GitHub Actions scheduled weekly sync (delta-only)
+- **Frontend:** Vanilla HTML/CSS/JS
+
+## 📄 License
+
+ISC © Abhijit Balpande

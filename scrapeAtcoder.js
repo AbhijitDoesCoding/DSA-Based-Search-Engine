@@ -1,178 +1,137 @@
+/**
+ * scrapeAtcoder.js (V3)
+ *
+ * Uses Kenkoooo's public JSON APIs instead of scraping only page 1 of
+ * /contests/archive — discovers thousands of ABC/ARC/AGC tasks with ratings!
+ * Supports --max-new=<n> for fast incremental GitHub Actions runs.
+ */
+
 import fs from "fs";
 import path from "path";
-import fetch from "node-fetch";
 import * as cheerio from "cheerio";
+import { atcoderDifficultyToRating, ratingToDifficulty } from "./utils/textClean.js";
 
-const BASE = "https://atcoder.jp";
+const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
 const HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)",
-    "Accept-Language": "en-US,en;q=0.9"
+  "User-Agent": "Mozilla/5.0 (compatible; DSASearchEngine/3.0)",
+  "Accept-Language": "en-US,en;q=0.9",
 };
 
-const delay = (ms) => new Promise(res => setTimeout(res, ms));
-
-/* ---------------- FETCH ABC CONTESTS ---------------- */
-async function getContests() {
-    console.log("📡 Fetching contest archive...");
-
-    const res = await fetch(`${BASE}/contests/archive`, {
-        headers: HEADERS
-    });
-
-    const html = await res.text();
-    const $ = cheerio.load(html);
-
-    const contests = [];
-
-    $("a[href^='/contests/abc']").each((_, el) => {
-        const href = $(el).attr("href");
-
-        if (href && !href.includes("/tasks")) {
-            contests.push(BASE + href);
-        }
-    });
-
-    const unique = [...new Set(contests)];
-
-    console.log(`📚 Found ${unique.length} ABC contests`);
-    return unique;
+function getArgInt(flag, fallback) {
+  const arg = process.argv.find((a) => a.startsWith(`${flag}=`));
+  if (!arg) return fallback;
+  const val = parseInt(arg.split("=")[1], 10);
+  return Number.isFinite(val) && val > 0 ? val : fallback;
 }
 
-/* ---------------- FETCH TASKS FROM CONTEST ---------------- */
-async function getTasks(contestUrl) {
-    try {
-        const res = await fetch(contestUrl + "/tasks", {
-            headers: HEADERS
-        });
+const MAX_NEW = getArgInt("--max-new", Infinity);
 
-        const html = await res.text();
-        const $ = cheerio.load(html);
-
-        const tasks = [];
-
-        $("a[href*='/tasks/']").each((_, el) => {
-            const href = $(el).attr("href");
-
-            if (href && href.includes("/tasks/")) {
-                tasks.push(BASE + href);
-            }
-        });
-
-        return [...new Set(tasks)];
-
-    } catch {
-        return [];
-    }
-}
-
-/* ---------------- FORMAT PROBLEM STATEMENT ---------------- */
 function formatStatement($) {
-    const statement = $("#task-statement .lang-en");
+  const statement = $("#task-statement .lang-en");
+  if (!statement.length) return null;
+  statement.find("script, style").remove();
 
-    if (!statement.length) return null;
+  let output = "";
+  statement.find("h1, h2, h3, p, li, pre").each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    if (tag === "p") output += $(el).text().trim() + "\n\n";
+    else if (tag === "li") output += "- " + $(el).text().trim() + "\n";
+    else if (tag === "pre") output += "```\n" + $(el).text().trim() + "\n```\n\n";
+    else output += "\n" + $(el).text().trim().toUpperCase() + "\n\n";
+  });
 
-    statement.find("script, style").remove();
-
-    let output = "";
-
-    statement.find("h1, h2, h3, p, li, pre").each((_, el) => {
-        const tag = el.tagName.toLowerCase();
-
-        if (tag === "p") {
-            output += $(el).text().trim() + "\n\n";
-        }
-        else if (tag === "li") {
-            output += "- " + $(el).text().trim() + "\n";
-        }
-        else if (tag === "pre") {
-            output += "```\n" + $(el).text().trim() + "\n```\n\n";
-        }
-        else if (tag.startsWith("h")) {
-            output += "\n" + $(el).text().trim().toUpperCase() + "\n\n";
-        }
-    });
-
-    return output
-        .replace(/\s+\n/g, "\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
+  return output.replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-/* ---------------- MAIN SCRAPER ---------------- */
 async function scrapeAtCoder() {
+  console.log(`📡 Fetching AtCoder problem list via Kenkoooo API (max-new: ${MAX_NEW === Infinity ? "all" : MAX_NEW})...`);
+
+  const [probsRes, modelsRes] = await Promise.all([
+    fetch("https://kenkoooo.com/atcoder/resources/problems.json", {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(15000),
+    }),
+    fetch("https://kenkoooo.com/atcoder/resources/problem-models.json", {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(15000),
+    }),
+  ]);
+
+  const allProbs = await probsRes.json();
+  const models = modelsRes.ok ? await modelsRes.json() : {};
+
+  // Focus on ABC/ARC/AGC contests (high-quality English statements), newest first
+  const candidates = allProbs
+    .filter((p) => /^(abc|arc|agc)\d+/.test(p.contest_id || ""))
+    .sort((a, b) => (b.contest_id || "").localeCompare(a.contest_id || ""));
+
+  console.log(`📚 Discovered ${candidates.length} ABC/ARC/AGC tasks`);
+
+  const folder = path.join(process.cwd(), "problem-set");
+  if (!fs.existsSync(folder)) fs.mkdirSync(folder, { recursive: true });
+  const filePath = path.join(folder, "atcoder-problems.json");
+
+  let existing = [];
+  if (fs.existsSync(filePath)) {
+    existing = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    console.log(`🔁 Loaded ${existing.length} existing AtCoder problems`);
+  }
+
+  const scraped = new Set(existing.map((p) => p.url));
+  const output = [...existing];
+  let added = 0;
+
+  for (const prob of candidates) {
+    if (added >= MAX_NEW) break;
+
+    const url = `https://atcoder.jp/contests/${prob.contest_id}/tasks/${prob.id}`;
+    if (scraped.has(url)) continue;
+
     try {
-        const contests = await getContests();
+      const res = await fetch(url, {
+        headers: HEADERS,
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) continue;
 
-        const folder = path.join(process.cwd(), "problem-set");
-        if (!fs.existsSync(folder)) fs.mkdirSync(folder);
+      const html = await res.text();
+      const $ = cheerio.load(html);
+      const description = formatStatement($);
+      if (!description) continue;
 
-        const filePath = path.join(folder, "atcoder-problems.json");
+      const rawDiff = models[prob.id]?.difficulty;
+      const rating = typeof rawDiff === "number" ? atcoderDifficultyToRating(rawDiff) : null;
 
-        // 🔁 Resume support
-        let existing = [];
-        if (fs.existsSync(filePath)) {
-            existing = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-            console.log(`🔁 Resuming from ${existing.length} problems`);
-        }
+      output.push({
+        title: prob.title || $("span.h2").first().text().trim(),
+        url,
+        description,
+        rating,
+        difficulty: ratingToDifficulty(rating),
+        tags: [],
+      });
 
-        const scraped = new Set(existing.map(p => p.url));
-        const output = [...existing];
+      scraped.add(url);
+      added++;
+      console.log(`✅ [${added}] ${prob.title} (${rating ?? "unrated"})`);
 
-        for (const contest of contests) {
-
-            const tasks = await getTasks(contest);
-
-            for (const taskUrl of tasks) {
-
-                if (scraped.has(taskUrl)) continue;
-
-                try {
-                    const res = await fetch(taskUrl, {
-                        headers: HEADERS
-                    });
-
-                    if (!res.ok) continue;
-
-                    const html = await res.text();
-                    const $ = cheerio.load(html);
-
-                    const title = $("span.h2").first().text().trim();
-                    const description = formatStatement($);
-
-                    if (!description) continue;
-
-                    output.push({
-                        title,
-                        url: taskUrl,
-                        description
-                    });
-
-                    scraped.add(taskUrl);
-
-                    console.log("✅", title);
-
-                    // 💾 Save every 10 problems
-                    if (output.length % 10 === 0) {
-                        fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-                        console.log("💾 Progress saved");
-                    }
-
-                    await delay(1000);
-
-                } catch {
-                    console.log("❌ Failed:", taskUrl);
-                }
-            }
-        }
-
-        // Final save
+      if (added % 10 === 0) {
         fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-        console.log("🎉 Done! Saved to atcoder-problems.json");
+        console.log("💾 Progress saved");
+      }
 
-    } catch (err) {
-        console.error("❌ Fatal error:", err.message);
+      await delay(900);
+    } catch {
+      console.log(`❌ Failed: ${url}`);
     }
+  }
+
+  fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
+  console.log(`🎉 AtCoder done! Added ${added} new problems (total: ${output.length}).`);
 }
 
-scrapeAtCoder();
+scrapeAtCoder().catch((err) => {
+  console.error("❌ Fatal error:", err.message);
+  process.exit(1);
+});
