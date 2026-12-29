@@ -1,7 +1,7 @@
 {
-  "name": "dsa_search_v2",
-  "version": "2.0.0",
-  "description": "DSA Semantic Search Engine — powered by Sentence Transformers + HNSW vector index",
+  "name": "dsa_search_v3",
+  "version": "3.0.0",
+  "description": "Cross-platform DSA Hybrid Search Engine (BM25 + Dense Vector RRF) & Multi-Profile Problem Recommender",
   "homepage": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine#readme",
   "bugs": {
     "url": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine/issues"
@@ -15,8 +15,11 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "scrape": "node scrapeCodeforces.js && node scrapeCses.js && node scrapeLeetcode.js && node utils/merge.js",
+    "scrape": "node scrapeCodeforces.js && node scrapeCses.js && node scrapeAtcoder.js && node scrapeLeetcode.js && node utils/merge.js",
+    "enrich": "node utils/enrichMetadata.js",
     "build-index": "node build-index.js",
+    "build-index:incremental": "node build-index.js --incremental",
+    "eval": "node eval.js",
     "start": "node index.js"
   },
   "dependencies": {

@@ -1,27 +1,14 @@
 /**
  * utils/vectorStore.js
  *
- * A pure-JavaScript flat vector index using typed arrays.
- * No native compilation required — works on any platform.
+ * Pure-JavaScript flat vector index using typed arrays (Float32Array).
+ * Zero native compilation — runs anywhere Node.js runs.
  *
- * How it works:
- *   - Stores all embedding vectors in a single flat Float32Array
- *     laid out as: [vec0_dim0, vec0_dim1, ..., vec0_dimN, vec1_dim0, ...]
- *   - At query time, computes dot product of query vs every stored vector
- *     (L2-normalized vectors → dot product = cosine similarity)
- *   - Returns top-k results using a partial sort
- *
- * Why this is fast:
- *   - Float32Array is laid out contiguously in memory (cache-friendly)
- *   - V8's JIT compiler optimizes typed array loops very aggressively
- *   - For 8k × 384 dims: ~3.2M multiplications → ~5-15ms per query
- *
- * For production at 100k+ vectors, swap this for:
- *   - Pinecone: replace search() with index.query({ vector, topK: k })
- *   - Qdrant:   replace search() with client.search(collectionName, { vector, limit: k })
- *   - FAISS:    replace search() with faissIndex.search(queryVec, k)
- *
- * The embedding model and scoring logic remain identical.
+ * V3 upgrades:
+ *   - Preserves lastUpdated & version in metadata.json
+ *   - Supports incremental vector appending without full rebuilds
+ *   - Adds getVector(idx) & searchSimilar(idx, k) for zero-cost "Find Similar"
+ *   - Adds scoreAll(queryVec) for clean Reciprocal Rank Fusion (RRF) with BM25
  */
 
 import fs from "fs/promises";
@@ -32,22 +19,15 @@ export const META_FILE = "metadata.json";
 
 /**
  * Save all vectors + metadata to disk.
- *
- * @param {number[][]} vectors   — array of dim-length float arrays
- * @param {object[]}  metadata  — parallel array of metadata objects
- * @param {number}    dim       — embedding dimension
- * @param {string}    dir       — output directory path
  */
-export async function saveIndex(vectors, metadata, dim, dir) {
+export async function saveIndex(vectors, metadata, dim, dir, extra = {}) {
   await fs.mkdir(dir, { recursive: true });
 
-  // Pack all vectors into a single Float32Array buffer
   const buffer = new Float32Array(vectors.length * dim);
   for (let i = 0; i < vectors.length; i++) {
     buffer.set(vectors[i], i * dim);
   }
 
-  // Write binary: 4-byte header (dim), 4-byte header (count), then raw floats
   const headerBuf = Buffer.allocUnsafe(8);
   headerBuf.writeUInt32LE(dim, 0);
   headerBuf.writeUInt32LE(vectors.length, 4);
@@ -55,19 +35,20 @@ export async function saveIndex(vectors, metadata, dim, dir) {
   const floatBuf = Buffer.from(buffer.buffer);
   await fs.writeFile(path.join(dir, VECTOR_FILE), Buffer.concat([headerBuf, floatBuf]));
 
-  // Write metadata as compact JSON
   await fs.writeFile(
     path.join(dir, META_FILE),
-    JSON.stringify({ dim, count: vectors.length, metadata })
+    JSON.stringify({
+      dim,
+      count: vectors.length,
+      lastUpdated: extra.lastUpdated || new Date().toISOString(),
+      version: extra.version || "3.0.0",
+      metadata,
+    })
   );
 }
 
 /**
- * Load the vector index from disk.
- * Returns a VectorIndex instance ready for .search()
- *
- * @param {string} dir — directory containing vectors.bin + metadata.json
- * @returns {Promise<VectorIndex>}
+ * Load existing binary vector index + metadata from disk.
  */
 export async function loadIndex(dir) {
   const [binBuf, metaRaw] = await Promise.all([
@@ -75,63 +56,98 @@ export async function loadIndex(dir) {
     fs.readFile(path.join(dir, META_FILE), "utf-8"),
   ]);
 
-  const dim   = binBuf.readUInt32LE(0);
+  const dim = binBuf.readUInt32LE(0);
   const count = binBuf.readUInt32LE(4);
 
-  // Wrap the buffer (skip 8-byte header) in a Float32Array — zero-copy view
+  // Zero-copy Float32Array view skipping the 8-byte header
   const floats = new Float32Array(binBuf.buffer, binBuf.byteOffset + 8, count * dim);
-  const { metadata } = JSON.parse(metaRaw);
+  const parsed = JSON.parse(metaRaw);
 
-  return new VectorIndex(floats, metadata, dim, count);
+  return new VectorIndex(floats, parsed.metadata, dim, count, {
+    lastUpdated: parsed.lastUpdated || null,
+    version: parsed.version || "2.0.0",
+  });
 }
 
 /**
- * In-memory vector index with typed-array cosine search.
+ * In-memory flat vector index with loop-unrolled cosine dot product.
  */
 export class VectorIndex {
-  /**
-   * @param {Float32Array} vectors  — flat [count × dim] buffer
-   * @param {object[]}     metadata — parallel metadata array
-   * @param {number}       dim      — embedding dimension
-   * @param {number}       count    — number of vectors
-   */
-  constructor(vectors, metadata, dim, count) {
-    this._vectors  = vectors;
+  constructor(vectors, metadata, dim, count, info = {}) {
+    this._vectors = vectors;
     this._metadata = metadata;
-    this._dim      = dim;
-    this._count    = count;
+    this._dim = dim;
+    this._count = count;
+    this._lastUpdated = info.lastUpdated || null;
+    this._version = info.version || "3.0.0";
+    this._urlToIndex = new Map();
+    for (let i = 0; i < metadata.length; i++) {
+      if (metadata[i]?.url) this._urlToIndex.set(metadata[i].url, i);
+    }
   }
 
   get count() { return this._count; }
-  get dim()   { return this._dim; }
+  get dim() { return this._dim; }
+  get lastUpdated() { return this._lastUpdated; }
+  get version() { return this._version; }
+  get metadata() { return this._metadata; }
 
   /**
-   * Find top-k most similar vectors to the query using dot product.
-   * (Works correctly because all stored vectors are L2-normalized.)
-   *
-   * @param {Float32Array|number[]} queryVec — must be L2-normalized, length = dim
-   * @param {number} k — number of results to return
-   * @returns {{ score: number, meta: object }[]} — sorted descending by score
+   * Look up a problem's internal index by URL.
    */
-  search(queryVec, k = 60) {
-    const vectors = this._vectors;
-    const dim     = this._dim;
-    const count   = this._count;
+  indexOfUrl(url) {
+    return this._urlToIndex.has(url) ? this._urlToIndex.get(url) : -1;
+  }
 
-    // Scores array — avoid allocating objects in the hot loop
+  /**
+   * Return a zero-copy Float32Array view of stored vector `idx`.
+   */
+  getVector(idx) {
+    const start = idx * this._dim;
+    return this._vectors.subarray(start, start + this._dim);
+  }
+
+  /**
+   * Cosine similarity between two stored vectors (by index).
+   */
+  similarityBetween(idxA, idxB) {
+    const dim = this._dim;
+    const vecs = this._vectors;
+    const offA = idxA * dim;
+    const offB = idxB * dim;
+    let dot = 0;
+    let j = 0;
+    for (; j < dim - 3; j += 4) {
+      dot += vecs[offA + j] * vecs[offB + j]
+        + vecs[offA + j + 1] * vecs[offB + j + 1]
+        + vecs[offA + j + 2] * vecs[offB + j + 2]
+        + vecs[offA + j + 3] * vecs[offB + j + 3];
+    }
+    for (; j < dim; j++) {
+      dot += vecs[offA + j] * vecs[offB + j];
+    }
+    return dot;
+  }
+
+  /**
+   * Compute dot product of queryVec against every stored vector.
+   * Returns a Float32Array of length count.
+   */
+  scoreAll(queryVec) {
+    const vectors = this._vectors;
+    const dim = this._dim;
+    const count = this._count;
     const scores = new Float32Array(count);
 
-    // Compute dot product for every stored vector
     for (let i = 0; i < count; i++) {
       const offset = i * dim;
       let dot = 0;
-      // Unrolled by 4 for better JIT performance
       let j = 0;
       for (; j < dim - 3; j += 4) {
-        dot += queryVec[j]     * vectors[offset + j]
-             + queryVec[j + 1] * vectors[offset + j + 1]
-             + queryVec[j + 2] * vectors[offset + j + 2]
-             + queryVec[j + 3] * vectors[offset + j + 3];
+        dot += queryVec[j] * vectors[offset + j]
+          + queryVec[j + 1] * vectors[offset + j + 1]
+          + queryVec[j + 2] * vectors[offset + j + 2]
+          + queryVec[j + 3] * vectors[offset + j + 3];
       }
       for (; j < dim; j++) {
         dot += queryVec[j] * vectors[offset + j];
@@ -139,27 +155,38 @@ export class VectorIndex {
       scores[i] = dot;
     }
 
-    // Partial sort: find top-k without sorting everything
-    // Build an index array, then partial-select top-k
-    const indices = Array.from({ length: count }, (_, i) => i);
+    return scores;
+  }
 
-    // Introselect-inspired: if k is small relative to count, use a min-heap approach
-    const topK = Math.min(k, count);
+  /**
+   * Top-k semantic search using cosine dot product (L2-normalized vectors).
+   * Returns { index, score, meta }[].
+   */
+  search(queryVec, k = 60, { minScore = 0.05, excludeIndex = -1 } = {}) {
+    const scores = this.scoreAll(queryVec);
+    const count = this._count;
+    const indices = new Int32Array(count);
+    for (let i = 0; i < count; i++) indices[i] = i;
 
-    // For our scale (8k), a full sort is fast enough (~0.2ms)
     indices.sort((a, b) => scores[b] - scores[a]);
 
     const results = [];
-    for (let i = 0; i < topK; i++) {
-      const idx   = indices[i];
+    for (let i = 0; i < count && results.length < k; i++) {
+      const idx = indices[i];
+      if (idx === excludeIndex) continue;
       const score = scores[idx];
-      if (score <= 0.05) break; // skip near-zero similarity
-      results.push({
-        score,
-        meta: this._metadata[idx],
-      });
+      if (score <= minScore) break;
+      results.push({ index: idx, score, meta: this._metadata[idx] });
     }
-
     return results;
+  }
+
+  /**
+   * Zero-cost "Find Similar Problems" using a problem's own stored embedding.
+   */
+  searchSimilar(targetIdx, k = 12) {
+    if (targetIdx < 0 || targetIdx >= this._count) return [];
+    const vec = this.getVector(targetIdx);
+    return this.search(vec, k, { minScore: 0.1, excludeIndex: targetIdx });
   }
 }
