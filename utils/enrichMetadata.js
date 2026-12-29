@@ -4,69 +4,39 @@
  * Fast, zero-browser metadata enricher + excerpt cleaner for the existing
  * vector index (corpus/vector-index/metadata.json) and corpus JSON.
  *
- * What it enriches (without re-embedding vectors.bin!):
- *   - Codeforces: rating, tags, solvedCount, difficulty (1 single API call!)
- *   - AtCoder:    rating (Kenkoooo difficulty mapped to CF scale), difficulty (1 API call!)
- *   - LeetCode:   difficulty, rating (mapped), tags (topicTags), acRate (GraphQL, graceful fallback)
- *   - CSES:       clean excerpts + difficulty heuristics from problem URL order
- *   - All:        clean boilerplate-free excerpts + lastUpdated ISO timestamp
- *
- * Run with: node utils/enrichMetadata.js
+ * Run with: npm run enrich
  */
 
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
+  delay,
   cleanExcerpt,
   normalizeTags,
   ratingToDifficulty,
   leetcodeDifficultyToRating,
   atcoderDifficultyToRating,
+  parseCodeforcesKey,
+  parseAtcoderTaskId,
+  parseLeetcodeSlug,
 } from "./textClean.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "..");
-const INDEX_DIR = path.join(ROOT, "corpus", "vector-index");
-const META_PATH = path.join(INDEX_DIR, "metadata.json");
+const META_PATH = path.join(ROOT, "corpus", "vector-index", "metadata.json");
 const CORPUS_PATH = path.join(ROOT, "corpus", "all-problems.json");
-
-const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const DEFAULT_HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; DSASearchEngine/3.0; +https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine)",
   "Accept": "application/json",
 };
 
-/**
- * Parse Codeforces problem key ("1900F") from a CF URL.
- */
-function parseCodeforcesKey(url = "") {
-  const m = url.match(/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)/)
-    || url.match(/contest\/(\d+)\/problem\/([A-Za-z0-9]+)/);
-  return m ? `${m[1]}${m[2].toUpperCase()}` : null;
-}
-
-/**
- * Parse AtCoder task ID ("abc300_a") from an AtCoder URL.
- */
-function parseAtcoderTaskId(url = "") {
-  const m = url.match(/\/tasks\/([a-zA-Z0-9_]+)/);
-  return m ? m[1] : null;
-}
-
-/**
- * Parse LeetCode slug ("two-sum") from a LeetCode URL.
- */
-function parseLeetcodeSlug(url = "") {
-  const m = url.match(/\/problems\/([^/?#]+)/);
-  return m ? m[1].toLowerCase() : null;
-}
-
 async function fetchCodeforcesMeta() {
-  console.log("📡 Fetching Codeforces API metadata...");
+  console.log("Fetching Codeforces API metadata...");
   const res = await fetch("https://codeforces.com/api/problemset.problems", {
     headers: DEFAULT_HEADERS,
+    redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`CF HTTP ${res.status}`);
@@ -92,14 +62,15 @@ async function fetchCodeforcesMeta() {
       solvedCount: statsMap.get(key) ?? null,
     });
   }
-  console.log(`   ✓ Loaded ${map.size} Codeforces problem records`);
+  console.log(`   Loaded ${map.size} Codeforces problem records`);
   return map;
 }
 
 async function fetchAtcoderMeta() {
-  console.log("📡 Fetching AtCoder Kenkoooo problem models...");
+  console.log("Fetching AtCoder Kenkoooo problem models...");
   const res = await fetch("https://kenkoooo.com/atcoder/resources/problem-models.json", {
     headers: DEFAULT_HEADERS,
+    redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) throw new Error(`Kenkoooo HTTP ${res.status}`);
@@ -115,38 +86,38 @@ async function fetchAtcoderMeta() {
       difficulty: ratingToDifficulty(rating),
     });
   }
-  console.log(`   ✓ Loaded ${map.size} AtCoder difficulty records`);
+  console.log(`   Loaded ${map.size} AtCoder difficulty records`);
   return map;
 }
 
 async function fetchLeetcodeMeta(maxProblems = 4000) {
-  console.log("📡 Fetching LeetCode GraphQL metadata (paginated, no browser)...");
+  console.log("Fetching LeetCode GraphQL metadata...");
   const map = new Map();
   const limit = 100;
   let skip = 0;
   let total = Infinity;
 
-  while (skip < total && skip < maxProblems) {
-    const query = `
-      query problemsetQuestionList($skip: Int, $limit: Int) {
-        problemsetQuestionList: questionList(
-          categorySlug: ""
-          limit: $limit
-          skip: $skip
-          filters: {}
-        ) {
-          totalNum
-          questions: data {
-            titleSlug
-            difficulty
-            acRate
-            paidOnly: isPaidOnly
-            topicTags { name }
-          }
+  const query = `
+    query problemsetQuestionList($skip: Int, $limit: Int) {
+      problemsetQuestionList: questionList(
+        categorySlug: ""
+        limit: $limit
+        skip: $skip
+        filters: {}
+      ) {
+        totalNum
+        questions: data {
+          titleSlug
+          difficulty
+          acRate
+          paidOnly: isPaidOnly
+          topicTags { name }
         }
       }
-    `;
+    }
+  `;
 
+  while (skip < total && skip < maxProblems) {
     const res = await fetch("https://leetcode.com/graphql", {
       method: "POST",
       headers: {
@@ -155,12 +126,11 @@ async function fetchLeetcodeMeta(maxProblems = 4000) {
         "Referer": "https://leetcode.com/problemset/",
       },
       body: JSON.stringify({ query, variables: { skip, limit } }),
+      redirect: "error",
       signal: AbortSignal.timeout(15000),
     });
 
-    if (!res.ok) {
-      throw new Error(`LeetCode HTTP ${res.status} at skip=${skip}`);
-    }
+    if (!res.ok) throw new Error(`LeetCode HTTP ${res.status} at skip=${skip}`);
 
     const data = await res.json();
     const payload = data?.data?.problemsetQuestionList;
@@ -186,39 +156,37 @@ async function fetchLeetcodeMeta(maxProblems = 4000) {
     await delay(200);
   }
 
-  console.log(`\n   ✓ Loaded ${map.size} LeetCode metadata records`);
+  console.log(`\n   Loaded ${map.size} LeetCode metadata records`);
   return map;
 }
 
 async function run() {
-  console.log("\n╔══════════════════════════════════════════════╗");
-  console.log("║  DSA Search V3 — Fast Metadata Enrichment    ║");
-  console.log("╚══════════════════════════════════════════════╝\n");
+  console.log("\n--- DSA Search Metadata Enrichment ---\n");
 
   const metaJson = JSON.parse(await fs.readFile(META_PATH, "utf-8"));
   const metadata = metaJson.metadata;
-  console.log(`📂 Loaded metadata.json (${metadata.length} entries)`);
+  console.log(`Loaded metadata.json (${metadata.length} entries)`);
 
-  // Load corpus descriptions by URL so we can produce cleaner excerpts
+  // Read corpus ONCE and reuse for both excerpt cleaning and write-back
+  let corpus = null;
   const descByUrl = new Map();
   try {
-    const corpus = JSON.parse(await fs.readFile(CORPUS_PATH, "utf-8"));
+    corpus = JSON.parse(await fs.readFile(CORPUS_PATH, "utf-8"));
     for (const p of corpus) {
       if (p.url && p.description) descByUrl.set(p.url, p.description);
     }
-    console.log(`📂 Loaded all-problems.json (${descByUrl.size} descriptions)\n`);
+    console.log(`Loaded all-problems.json (${descByUrl.size} descriptions)\n`);
   } catch {
-    console.log("⚠️  all-problems.json not found — cleaning existing excerpts only\n");
+    console.log("all-problems.json not found — cleaning existing excerpts only\n");
   }
 
-  // Fetch all 3 APIs independently with graceful fallback
   let cfMap = new Map();
   let atcMap = new Map();
   let lcMap = new Map();
 
-  try { cfMap = await fetchCodeforcesMeta(); } catch (err) { console.warn(`   ⚠️ CF enrichment skipped: ${err.message}`); }
-  try { atcMap = await fetchAtcoderMeta(); } catch (err) { console.warn(`   ⚠️ AtCoder enrichment skipped: ${err.message}`); }
-  try { lcMap = await fetchLeetcodeMeta(); } catch (err) { console.warn(`   ⚠️ LeetCode enrichment skipped: ${err.message}`); }
+  try { cfMap = await fetchCodeforcesMeta(); } catch (err) { console.warn(`   CF enrichment skipped: ${err.message}`); }
+  try { atcMap = await fetchAtcoderMeta(); } catch (err) { console.warn(`   AtCoder enrichment skipped: ${err.message}`); }
+  try { lcMap = await fetchLeetcodeMeta(); } catch (err) { console.warn(`   LeetCode enrichment skipped: ${err.message}`); }
 
   let enrichedCF = 0;
   let enrichedLC = 0;
@@ -226,7 +194,6 @@ async function run() {
   let cleanedExcerpts = 0;
 
   for (const item of metadata) {
-    // 1. Clean excerpt
     const rawDesc = descByUrl.get(item.url) || item.excerpt || "";
     const cleaned = cleanExcerpt(rawDesc, item.title, 220);
     if (cleaned && cleaned !== item.excerpt) {
@@ -234,7 +201,6 @@ async function run() {
       cleanedExcerpts++;
     }
 
-    // 2. Attach platform metadata
     if (item.platform === "Codeforces") {
       const key = parseCodeforcesKey(item.url);
       const info = key ? cfMap.get(key) : null;
@@ -274,20 +240,19 @@ async function run() {
   }
 
   const lastUpdated = new Date().toISOString();
-  const updatedPayload = {
-    dim: metaJson.dim,
-    count: metaJson.count,
-    lastUpdated,
-    version: "3.0.0",
-    metadata,
-  };
+  await fs.writeFile(
+    META_PATH,
+    JSON.stringify({
+      dim: metaJson.dim,
+      count: metaJson.count,
+      lastUpdated,
+      version: "3.0.0",
+      metadata,
+    })
+  );
 
-  await fs.writeFile(META_PATH, JSON.stringify(updatedPayload));
-
-  // Keep corpus JSON metadata in sync too if present
-  if (descByUrl.size > 0) {
+  if (corpus) {
     try {
-      const corpus = JSON.parse(await fs.readFile(CORPUS_PATH, "utf-8"));
       const metaByUrl = new Map(metadata.map((m) => [m.url, m]));
       for (const p of corpus) {
         const m = metaByUrl.get(p.url);
@@ -300,11 +265,11 @@ async function run() {
       }
       await fs.writeFile(CORPUS_PATH, JSON.stringify(corpus, null, 2));
     } catch (err) {
-      console.warn(`⚠️  Could not update all-problems.json: ${err.message}`);
+      console.warn(`Could not update all-problems.json: ${err.message}`);
     }
   }
 
-  console.log("\n✅ Enrichment complete!");
+  console.log("\nEnrichment complete:");
   console.log(`   Codeforces enriched: ${enrichedCF}`);
   console.log(`   LeetCode enriched:   ${enrichedLC}`);
   console.log(`   AtCoder enriched:    ${enrichedATC}`);
@@ -313,6 +278,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error("❌ Enrichment failed:", err);
+  console.error("Enrichment failed:", err);
   process.exit(1);
 });

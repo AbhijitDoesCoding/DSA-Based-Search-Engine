@@ -1,30 +1,16 @@
 /**
- * scrapeCodeforces.js (V3)
- *
- * Improvements over V2:
- *   - Removes hardcoded contestId > 1900 cap
- *   - Saves rating, difficulty, tags, and solvedCount directly from CF API
- *   - Supports --max-new=<n> so scheduled GitHub Actions finish cleanly
- *   - Uses shared clean text helpers
+ * scrapeCodeforces.js
+ * Removes contestId cap, saves rating/tags/solvedCount, supports --max-new,
+ * and stops early after consecutive failures (e.g. cloud IP 403s).
  */
 
 import fs from "fs";
 import path from "path";
 import * as cheerio from "cheerio";
-import https from "https";
-import { normalizeTags, ratingToDifficulty } from "./utils/textClean.js";
+import { delay, getArgInt, normalizeTags, ratingToDifficulty, safeHttpUrl } from "./utils/textClean.js";
 
-const delay = (ms) => new Promise((res) => setTimeout(res, ms));
-const agent = new https.Agent({ keepAlive: true });
-
-function getArgInt(flag, fallback) {
-  const arg = process.argv.find((a) => a.startsWith(`${flag}=`));
-  if (!arg) return fallback;
-  const val = parseInt(arg.split("=")[1], 10);
-  return Number.isFinite(val) && val > 0 ? val : fallback;
-}
-
-const MAX_NEW = getArgInt("--max-new", Infinity);
+const MAX_NEW = getArgInt("--max-new", Infinity, 500);
+const MAX_CONSECUTIVE_FAILS = 8;
 
 function formatCFStatement(statement, $) {
   statement.find("script, style").remove();
@@ -38,15 +24,11 @@ function formatCFStatement(statement, $) {
     else output += "\n" + $(el).text().trim().toUpperCase() + "\n\n";
   });
 
-  return output
-    .replace(/\$\$\$/g, "")
-    .replace(/\s+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return output.replace(/\$\$\$/g, "").replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 async function scrape() {
-  console.log(`📡 Fetching Codeforces API metadata (max-new: ${MAX_NEW === Infinity ? "all" : MAX_NEW})...`);
+  console.log(`Fetching Codeforces API metadata (max-new: ${MAX_NEW === Infinity ? "all" : MAX_NEW})...`);
 
   const apiRes = await fetch("https://codeforces.com/api/problemset.problems", {
     signal: AbortSignal.timeout(15000),
@@ -56,14 +38,13 @@ async function scrape() {
 
   const statsMap = new Map();
   for (const s of apiData.result.problemStatistics || []) {
-    if (s.contestId && s.index) {
+    if (/^\d+$/.test(String(s.contestId)) && /^[A-Za-z0-9]+$/.test(String(s.index))) {
       statsMap.set(`${s.contestId}${String(s.index).toUpperCase()}`, s.solvedCount);
     }
   }
 
-  // Sort newest first so CI picks up the latest contests immediately
   const problemsMeta = (apiData.result.problems || [])
-    .filter((p) => p.contestId && p.index)
+    .filter((p) => /^\d+$/.test(String(p.contestId)) && /^[A-Za-z0-9]+$/.test(String(p.index)))
     .sort((a, b) => b.contestId - a.contestId);
 
   const folder = path.join(process.cwd(), "problem-set");
@@ -73,28 +54,28 @@ async function scrape() {
   let existing = [];
   if (fs.existsSync(filePath)) {
     existing = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-    console.log(`🔁 Loaded ${existing.length} existing Codeforces problems`);
+    console.log(`Loaded ${existing.length} existing Codeforces problems`);
   }
 
   const scraped = new Set(existing.map((p) => p.url));
   const output = [...existing];
   let added = 0;
   let consecutiveFails = 0;
-  const MAX_CONSECUTIVE_FAILS = 8;
 
   for (const problem of problemsMeta) {
     if (added >= MAX_NEW) break;
     if (consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
-      console.log(`⚠️ Stopping early after ${consecutiveFails} consecutive failures (likely IP block/403).`);
+      console.log(`Stopping early after ${consecutiveFails} consecutive failures (likely IP block/403).`);
       break;
     }
 
-    const url = `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}?locale=en`;
-    if (scraped.has(url)) continue;
+    const url = safeHttpUrl(
+      `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}?locale=en`
+    );
+    if (!url || scraped.has(url)) continue;
 
     try {
       const res = await fetch(url, {
-        agent,
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
           "Accept-Language": "en-US,en;q=0.9",
@@ -104,7 +85,7 @@ async function scrape() {
 
       if (!res.ok) {
         consecutiveFails++;
-        console.log(`❌ Skip (${res.status}) [${consecutiveFails}/${MAX_CONSECUTIVE_FAILS}]: ${url}`);
+        console.log(`Skip (${res.status}) [${consecutiveFails}/${MAX_CONSECUTIVE_FAILS}]: ${url}`);
         await delay(2000);
         continue;
       }
@@ -118,14 +99,13 @@ async function scrape() {
       }
 
       consecutiveFails = 0;
-      const description = formatCFStatement(statement, $);
       const rating = typeof problem.rating === "number" ? problem.rating : null;
       const key = `${problem.contestId}${String(problem.index).toUpperCase()}`;
 
       output.push({
         title: problem.name,
         url,
-        description,
+        description: formatCFStatement(statement, $),
         rating,
         difficulty: ratingToDifficulty(rating),
         tags: normalizeTags(problem.tags),
@@ -134,24 +114,24 @@ async function scrape() {
 
       scraped.add(url);
       added++;
-      console.log(`✅ [${added}] ${problem.name} (${rating ?? "unrated"})`);
+      console.log(`[${added}] ${problem.name} (${rating ?? "unrated"})`);
 
       if (added % 15 === 0) {
         fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-        console.log("💾 Progress saved");
       }
 
       await delay(1400 + Math.random() * 800);
     } catch (err) {
-      console.log(`❌ Error: ${url} — ${err.message}`);
+      consecutiveFails++;
+      console.log(`Error [${consecutiveFails}/${MAX_CONSECUTIVE_FAILS}]: ${url} — ${err.message}`);
     }
   }
 
   fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-  console.log(`🎉 Codeforces done! Added ${added} new problems (total: ${output.length}).`);
+  console.log(`Codeforces done! Added ${added} new problems (total: ${output.length}).`);
 }
 
 scrape().catch((err) => {
-  console.error("❌ Fatal error:", err.message);
+  console.error("Fatal error:", err.message);
   process.exit(1);
 });

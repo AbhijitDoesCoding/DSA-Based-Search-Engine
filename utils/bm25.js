@@ -2,9 +2,10 @@
  * utils/bm25.js
  *
  * Pure-JS in-memory BM25 inverted index with field weighting:
- *   - Title tokens:   3× weight (great for exact problem name search)
- *   - Tag tokens:     2× weight (great for "dp", "segment tree", "1800 dp")
- *   - Excerpt tokens: 1× weight
+ *   - Title tokens:            3× weight (great for exact problem name search)
+ *   - Tag tokens:              2.2× weight (great for "dp", "segment tree", "1800 dp")
+ *   - Platform/diff/rating:    1.5× weight
+ *   - Excerpt tokens:          1× weight
  *
  * Paired with VectorIndex via Reciprocal Rank Fusion (RRF) for hybrid search.
  */
@@ -24,7 +25,7 @@ const STOP_WORDS = new Set([
 /**
  * Lightweight tokenizer preserving meaningful programming terms/numbers.
  */
-export function tokenize(text = "") {
+function tokenize(text = "") {
   return String(text)
     .toLowerCase()
     .replace(/[^a-z0-9+#\-]+/g, " ")
@@ -56,7 +57,7 @@ export class BM25Index {
         }
       };
 
-      // Weighted fields: title (3x), tags (2x), platform/difficulty/rating (1.5x), excerpt (1x)
+      // Weighted fields: title (3x), tags (2.2x), platform/difficulty/rating (1.5x), excerpt (1x)
       addTokens(tokenize(m.title), 3);
       if (Array.isArray(m.tags) && m.tags.length > 0) {
         addTokens(tokenize(m.tags.join(" ")), 2.2);

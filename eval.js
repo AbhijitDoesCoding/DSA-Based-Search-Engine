@@ -20,6 +20,11 @@ import { fileURLToPath } from "url";
 import { pipeline } from "@xenova/transformers";
 import { loadIndex } from "./utils/vectorStore.js";
 import { BM25Index, fuseRRF } from "./utils/bm25.js";
+import {
+  MODEL_NAME as DEFAULT_MODEL,
+  POOLING_MODE as DEFAULT_POOLING,
+  QUERY_PREFIX as DEFAULT_PREFIX,
+} from "./utils/embed.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,9 +34,9 @@ function getArg(name, fallback) {
 }
 
 const INDEX_DIR = path.resolve(getArg("dir", path.join(__dirname, "corpus", "vector-index")));
-const MODEL_NAME = getArg("model", "Xenova/all-MiniLM-L6-v2");
-const POOLING = getArg("pooling", "mean");
-const QUERY_PREFIX = getArg("query-prefix", "");
+const MODEL_NAME = getArg("model", DEFAULT_MODEL);
+const POOLING = getArg("pooling", DEFAULT_POOLING);
+const QUERY_PREFIX = getArg("query-prefix", DEFAULT_PREFIX);
 
 const hasTag = (m, tags) => (m.tags || []).some((t) => tags.includes(t.toLowerCase()));
 const hasText = (m, re) => re.test(`${m.title} ${m.excerpt}`);

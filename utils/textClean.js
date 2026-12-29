@@ -1,8 +1,8 @@
 /**
  * utils/textClean.js
  *
- * Shared text normalization & difficulty mapping utilities used by
- * scrapers, build-index.js, enrichMetadata.js, and the recommender.
+ * Shared text cleaning, URL parsing, tag/difficulty normalization,
+ * and utility helpers used across scrapers, indexer, enricher, and recommender.
  */
 
 const LATEX_REPLACEMENTS = [
@@ -22,10 +22,121 @@ const LATEX_REPLACEMENTS = [
   [/\$\$\$/g, ""],
 ];
 
+const TAG_ALIASES = Object.freeze(Object.assign(Object.create(null), {
+  "dp": "dynamic programming",
+  "dynamic programming": "dynamic programming",
+  "dfs and similar": "dfs & bfs",
+  "depth-first search": "dfs & bfs",
+  "breadth-first search": "dfs & bfs",
+  "bfs": "dfs & bfs",
+  "dfs": "dfs & bfs",
+  "graphs": "graphs",
+  "graph": "graphs",
+  "trees": "trees",
+  "tree": "trees",
+  "binary tree": "trees",
+  "binary search tree": "trees",
+  "binary search": "binary search",
+  "greedy": "greedy",
+  "math": "math",
+  "number theory": "number theory",
+  "combinatorics": "combinatorics",
+  "strings": "strings",
+  "string": "strings",
+  "two pointers": "two pointers",
+  "sliding window": "sliding window",
+  "sorting": "sorting",
+  "sortings": "sorting",
+  "bitmasks": "bit manipulation",
+  "bit manipulation": "bit manipulation",
+  "data structures": "data structures",
+  "segment tree": "segment tree",
+  "fenwick tree": "fenwick tree",
+  "binary indexed tree": "fenwick tree",
+  "dsu": "union find",
+  "union find": "union find",
+  "disjoint set": "union find",
+  "shortest paths": "shortest path",
+  "shortest path": "shortest path",
+  "backtracking": "backtracking",
+  "recursion": "recursion",
+  "divide and conquer": "divide and conquer",
+  "brute force": "brute force",
+  "hashing": "hash table",
+  "hash table": "hash table",
+  "prefix sum": "prefix sum",
+  "monotonic stack": "stack",
+  "stack": "stack",
+  "queue": "queue",
+  "heap (priority queue)": "heap",
+  "priority queue": "heap",
+  "linked list": "linked list",
+  "matrix": "matrix",
+  "array": "arrays",
+  "arrays": "arrays",
+  "implementation": "implementation",
+  "constructive algorithms": "constructive",
+  "games": "game theory",
+  "game theory": "game theory",
+  "geometry": "geometry",
+  "trie": "trie",
+  "probabilities": "probability",
+  "probability and statistics": "probability",
+}));
+
+export const delay = (ms) => new Promise((res) => setTimeout(res, ms));
+
+/**
+ * Validate and return a safe https:// or http:// URL string, or null.
+ */
+export function safeHttpUrl(raw = "") {
+  try {
+    const parsed = new URL(String(raw));
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parse a positive integer CLI flag like --max-new=30 safely.
+ */
+export function getArgInt(flag, fallback, max = Infinity) {
+  const arg = process.argv.find((a) => a.startsWith(`${flag}=`));
+  if (!arg) return fallback;
+  const raw = arg.split("=")[1];
+  if (!/^\d+$/.test(raw || "")) return fallback;
+  const val = parseInt(raw, 10);
+  if (!Number.isFinite(val) || val <= 0) return fallback;
+  return Math.min(val, max);
+}
+
+/**
+ * Shared URL key parsers across enricher & recommender.
+ */
+export function parseCodeforcesKey(url = "") {
+  const m = String(url).match(/problemset\/problem\/(\d+)\/([A-Za-z0-9]+)/)
+    || String(url).match(/contest\/(\d+)\/problem\/([A-Za-z0-9]+)/);
+  return m ? `${m[1]}${m[2].toUpperCase()}` : null;
+}
+
+export function parseAtcoderTaskId(url = "") {
+  const m = String(url).match(/\/tasks\/([a-zA-Z0-9_]+)/);
+  return m ? m[1] : null;
+}
+
+export function parseLeetcodeSlug(url = "") {
+  const m = String(url).match(/\/problems\/([^/?#]+)/);
+  return m ? m[1].toLowerCase() : null;
+}
+
 /**
  * Strip HTML tags and decode common entities.
  */
-export function stripHtml(html = "") {
+function stripHtml(html = "") {
   return String(html)
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -41,16 +152,16 @@ export function stripHtml(html = "") {
 }
 
 /**
- * Remove Codeforces/AtCoder/CSES boilerplate headers and clean light LaTeX
- * so excerpts read cleanly and embeddings focus on actual problem content.
+ * Remove boilerplate headers and clean light LaTeX for clean excerpts & vectors.
  */
 export function cleanExcerpt(raw = "", title = "", maxLen = 220) {
   let text = stripHtml(raw);
 
-  // Drop leading "A. Problem Title" / "F. Local Deletions" prefix
-  text = text.replace(/^[A-Z]\d?\.\s+[^\n]{1,80}?\s+(?=time limit|memory limit|Problem Statement|Input|Output|Given|You|Find|There|For|Let|We|A |An |In |On )/i, "");
+  text = text.replace(
+    /^[A-Z]\d?\.\s+[^\n]{1,80}?\s+(?=time limit|memory limit|Problem Statement|Input|Output|Given|You|Find|There|For|Let|We|A |An |In |On )/i,
+    ""
+  );
 
-  // Drop time/memory/I-O boilerplate from CF & CSES
   text = text
     .replace(/time limit(?: per test)?\s*:?\s*[\d.]+\s*(?:seconds?|s)\b/gi, " ")
     .replace(/memory limit(?: per test)?\s*:?\s*[\d.]+\s*(?:megabytes?|MB|GB)\b/gi, " ")
@@ -59,9 +170,8 @@ export function cleanExcerpt(raw = "", title = "", maxLen = 220) {
     .replace(/\bProblem Statement\b/gi, " ")
     .replace(/\bTime Limit\s*:\s*[\d.]+\s*sec\s*\/\s*Memory Limit\s*:\s*[\d.]+\s*MB\b/gi, " ");
 
-  // Remove exact duplicated title prefix at the very start
   if (title) {
-    const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = String(title).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     text = text.replace(new RegExp(`^(?:[A-Z]\\d?\\.\\s*)?${escaped}\\s*[:.-]?\\s*`, "i"), "");
   }
 
@@ -78,92 +188,33 @@ export function cleanExcerpt(raw = "", title = "", maxLen = 220) {
 }
 
 /**
- * Detect platform from a problem URL.
+ * Detect platform using strict HTTPS hostname validation (no substring spoofing).
  */
 export function detectPlatform(url = "") {
-  if (url.includes("leetcode.com")) return "LeetCode";
-  if (url.includes("codeforces.com")) return "Codeforces";
-  if (url.includes("atcoder.jp")) return "AtCoder";
-  if (url.includes("cses.fi")) return "CSES";
-  return "Other";
+  try {
+    const parsed = new URL(String(url));
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "Other";
+    const h = parsed.hostname.toLowerCase();
+    if (h === "leetcode.com" || h.endsWith(".leetcode.com")) return "LeetCode";
+    if (h === "codeforces.com" || h.endsWith(".codeforces.com")) return "Codeforces";
+    if (h === "atcoder.jp" || h.endsWith(".atcoder.jp")) return "AtCoder";
+    if (h === "cses.fi" || h.endsWith(".cses.fi")) return "CSES";
+    return "Other";
+  } catch {
+    return "Other";
+  }
 }
 
 /**
- * Normalize a platform-specific tag into a concise canonical label
- * so cross-platform skill matching works smoothly.
+ * Normalize a platform-specific tag using a null-prototype alias table
+ * (safe against keys like "constructor", "toString", "__proto__").
  */
 export function normalizeTag(tag = "") {
   const t = String(tag).trim().toLowerCase();
   if (!t) return "";
-
-  const aliases = {
-    "dp": "dynamic programming",
-    "dynamic programming": "dynamic programming",
-    "dfs and similar": "dfs & bfs",
-    "depth-first search": "dfs & bfs",
-    "breadth-first search": "dfs & bfs",
-    "bfs": "dfs & bfs",
-    "dfs": "dfs & bfs",
-    "graphs": "graphs",
-    "graph": "graphs",
-    "trees": "trees",
-    "tree": "trees",
-    "binary tree": "trees",
-    "binary search tree": "trees",
-    "binary search": "binary search",
-    "greedy": "greedy",
-    "math": "math",
-    "number theory": "number theory",
-    "combinatorics": "combinatorics",
-    "strings": "strings",
-    "string": "strings",
-    "two pointers": "two pointers",
-    "sliding window": "sliding window",
-    "sorting": "sorting",
-    "sortings": "sorting",
-    "bitmasks": "bit manipulation",
-    "bit manipulation": "bit manipulation",
-    "data structures": "data structures",
-    "segment tree": "segment tree",
-    "fenwick tree": "fenwick tree",
-    "binary indexed tree": "fenwick tree",
-    "dsu": "union find",
-    "union find": "union find",
-    "disjoint set": "union find",
-    "shortest paths": "shortest path",
-    "shortest path": "shortest path",
-    "backtracking": "backtracking",
-    "recursion": "recursion",
-    "divide and conquer": "divide and conquer",
-    "brute force": "brute force",
-    "hashing": "hash table",
-    "hash table": "hash table",
-    "prefix sum": "prefix sum",
-    "monotonic stack": "stack",
-    "stack": "stack",
-    "queue": "queue",
-    "heap (priority queue)": "heap",
-    "priority queue": "heap",
-    "linked list": "linked list",
-    "matrix": "matrix",
-    "array": "arrays",
-    "arrays": "arrays",
-    "implementation": "implementation",
-    "constructive algorithms": "constructive",
-    "games": "game theory",
-    "game theory": "game theory",
-    "geometry": "geometry",
-    "trie": "trie",
-    "probabilities": "probability",
-    "probability and statistics": "probability",
-  };
-
-  return aliases[t] || t;
+  return TAG_ALIASES[t] ?? t;
 }
 
-/**
- * Deduplicate and normalize an array of tags.
- */
 export function normalizeTags(tags = []) {
   if (!Array.isArray(tags)) return [];
   const seen = new Set();
@@ -178,9 +229,6 @@ export function normalizeTags(tags = []) {
   return out;
 }
 
-/**
- * Map a numeric rating (Codeforces / normalized scale) to a difficulty bucket.
- */
 export function ratingToDifficulty(rating) {
   if (typeof rating !== "number" || Number.isNaN(rating)) return null;
   if (rating < 1300) return "easy";
@@ -188,10 +236,6 @@ export function ratingToDifficulty(rating) {
   return "hard";
 }
 
-/**
- * Map a LeetCode difficulty label to an approximate CF-equivalent numeric rating.
- * Used for cross-platform filtering & recommender difficulty matching.
- */
 export function leetcodeDifficultyToRating(difficulty = "") {
   const d = String(difficulty).toLowerCase();
   if (d === "easy") return 1000;
@@ -200,15 +244,10 @@ export function leetcodeDifficultyToRating(difficulty = "") {
   return null;
 }
 
-/**
- * Convert raw AtCoder Kenkoooo difficulty to an approximate CF-equivalent rating.
- * AtCoder ratings map closely to CF ratings above 400; negative values are floored.
- */
 export function atcoderDifficultyToRating(rawDiff) {
   if (typeof rawDiff !== "number" || Number.isNaN(rawDiff)) return null;
   const clamped = rawDiff < 400
     ? Math.round(400 / Math.exp((400 - rawDiff) / 400))
     : Math.round(rawDiff);
-  // Rough shift so AtCoder ~1200 ≈ CF ~1400
   return Math.max(800, Math.min(3500, Math.round(clamped + 150)));
 }

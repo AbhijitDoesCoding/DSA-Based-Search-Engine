@@ -1,31 +1,23 @@
 /**
- * scrapeAtcoder.js (V3)
- *
- * Uses Kenkoooo's public JSON APIs instead of scraping only page 1 of
- * /contests/archive — discovers thousands of ABC/ARC/AGC tasks with ratings!
- * Supports --max-new=<n> for fast incremental GitHub Actions runs.
+ * scrapeAtcoder.js
+ * Uses Kenkoooo public JSON APIs for ABC/ARC/AGC tasks + difficulty ratings.
+ * Supports --max-new=<n> and stops early on consecutive failures.
  */
 
 import fs from "fs";
 import path from "path";
 import * as cheerio from "cheerio";
-import { atcoderDifficultyToRating, ratingToDifficulty } from "./utils/textClean.js";
-
-const delay = (ms) => new Promise((res) => setTimeout(res, ms));
+import { delay, getArgInt, atcoderDifficultyToRating, ratingToDifficulty, safeHttpUrl } from "./utils/textClean.js";
 
 const HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; DSASearchEngine/3.0)",
   "Accept-Language": "en-US,en;q=0.9",
 };
 
-function getArgInt(flag, fallback) {
-  const arg = process.argv.find((a) => a.startsWith(`${flag}=`));
-  if (!arg) return fallback;
-  const val = parseInt(arg.split("=")[1], 10);
-  return Number.isFinite(val) && val > 0 ? val : fallback;
-}
-
-const MAX_NEW = getArgInt("--max-new", Infinity);
+const MAX_NEW = getArgInt("--max-new", Infinity, 500);
+const MAX_CONSECUTIVE_FAILS = 8;
+const CONTEST_RE = /^(abc|arc|agc)\d+$/;
+const TASK_ID_RE = /^[a-z0-9_]+$/;
 
 function formatStatement($) {
   const statement = $("#task-statement .lang-en");
@@ -45,7 +37,7 @@ function formatStatement($) {
 }
 
 async function scrapeAtCoder() {
-  console.log(`📡 Fetching AtCoder problem list via Kenkoooo API (max-new: ${MAX_NEW === Infinity ? "all" : MAX_NEW})...`);
+  console.log(`Fetching AtCoder list via Kenkoooo API (max-new: ${MAX_NEW === Infinity ? "all" : MAX_NEW})...`);
 
   const [probsRes, modelsRes] = await Promise.all([
     fetch("https://kenkoooo.com/atcoder/resources/problems.json", {
@@ -59,14 +51,13 @@ async function scrapeAtCoder() {
   ]);
 
   const allProbs = await probsRes.json();
-  const models = modelsRes.ok ? await modelsRes.json() : {};
+  const models = modelsRes.ok ? await modelsRes.json() : Object.create(null);
 
-  // Focus on ABC/ARC/AGC contests (high-quality English statements), newest first
   const candidates = allProbs
-    .filter((p) => /^(abc|arc|agc)\d+/.test(p.contest_id || ""))
+    .filter((p) => CONTEST_RE.test(p.contest_id || "") && TASK_ID_RE.test(p.id || ""))
     .sort((a, b) => (b.contest_id || "").localeCompare(a.contest_id || ""));
 
-  console.log(`📚 Discovered ${candidates.length} ABC/ARC/AGC tasks`);
+  console.log(`Discovered ${candidates.length} ABC/ARC/AGC tasks`);
 
   const folder = path.join(process.cwd(), "problem-set");
   if (!fs.existsSync(folder)) fs.mkdirSync(folder, { recursive: true });
@@ -75,24 +66,23 @@ async function scrapeAtCoder() {
   let existing = [];
   if (fs.existsSync(filePath)) {
     existing = JSON.parse(fs.readFileSync(filePath, "utf-8"));
-    console.log(`🔁 Loaded ${existing.length} existing AtCoder problems`);
+    console.log(`Loaded ${existing.length} existing AtCoder problems`);
   }
 
   const scraped = new Set(existing.map((p) => p.url));
   const output = [...existing];
   let added = 0;
   let consecutiveFails = 0;
-  const MAX_CONSECUTIVE_FAILS = 8;
 
   for (const prob of candidates) {
     if (added >= MAX_NEW) break;
     if (consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
-      console.log(`⚠️ Stopping early after ${consecutiveFails} consecutive failures.`);
+      console.log(`Stopping early after ${consecutiveFails} consecutive failures.`);
       break;
     }
 
-    const url = `https://atcoder.jp/contests/${prob.contest_id}/tasks/${prob.id}`;
-    if (scraped.has(url)) continue;
+    const url = safeHttpUrl(`https://atcoder.jp/contests/${prob.contest_id}/tasks/${prob.id}`);
+    if (!url || scraped.has(url)) continue;
 
     try {
       const res = await fetch(url, {
@@ -110,8 +100,7 @@ async function scrapeAtCoder() {
       if (!description) continue;
 
       consecutiveFails = 0;
-
-      const rawDiff = models[prob.id]?.difficulty;
+      const rawDiff = Object.hasOwn(models, prob.id) ? models[prob.id]?.difficulty : null;
       const rating = typeof rawDiff === "number" ? atcoderDifficultyToRating(rawDiff) : null;
 
       output.push({
@@ -125,24 +114,24 @@ async function scrapeAtCoder() {
 
       scraped.add(url);
       added++;
-      console.log(`✅ [${added}] ${prob.title} (${rating ?? "unrated"})`);
+      console.log(`[${added}] ${prob.title} (${rating ?? "unrated"})`);
 
       if (added % 10 === 0) {
         fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-        console.log("💾 Progress saved");
       }
 
       await delay(900);
-    } catch {
-      console.log(`❌ Failed: ${url}`);
+    } catch (err) {
+      consecutiveFails++;
+      console.log(`Failed [${consecutiveFails}/${MAX_CONSECUTIVE_FAILS}]: ${url} — ${err.message}`);
     }
   }
 
   fs.writeFileSync(filePath, JSON.stringify(output, null, 2));
-  console.log(`🎉 AtCoder done! Added ${added} new problems (total: ${output.length}).`);
+  console.log(`AtCoder done! Added ${added} new problems (total: ${output.length}).`);
 }
 
 scrapeAtCoder().catch((err) => {
-  console.error("❌ Fatal error:", err.message);
+  console.error("Fatal error:", err.message);
   process.exit(1);
 });
