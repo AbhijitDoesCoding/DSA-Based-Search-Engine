@@ -240,7 +240,7 @@ function matchesFilters(meta, { platform, difficulty, tag }) {
 // ─────────────────────────────────────────────
 
 async function initServer() {
-  console.log("\n--- Loading DSA Search V3 Indexes ---\n");
+  console.log("\n--- Loading Cinder Search Indexes ---\n");
   try {
     vectorIndex = await loadIndex(INDEX_DIR);
     console.log(`   Loaded ${vectorIndex.count} vectors (${vectorIndex.dim}-dim)`);
@@ -487,7 +487,7 @@ app.use((err, req, res, _next) => {
 // ─────────────────────────────────────────────
 
 const server = app.listen(PORT, () => {
-  console.log(`\nDSA Search V3 starting on http://localhost:${PORT}`);
+  console.log(`\nCinder Search starting on http://localhost:${PORT}`);
   initServer().catch((err) => {
     console.error("Startup failure:", err);
   });

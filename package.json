@@ -1,7 +1,7 @@
 {
-  "name": "dsa_search_v3",
+  "name": "cinder-search",
   "version": "3.0.0",
-  "description": "Cross-platform DSA Hybrid Search Engine (BM25 + Dense Vector RRF) & Multi-Profile Problem Recommender",
+  "description": "Cinder Search — Hybrid DSA search engine (BM25 + bge-small-en-v1.5 RRF) & cross-platform recommender",
   "homepage": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine#readme",
   "bugs": {
     "url": "https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine/issues"

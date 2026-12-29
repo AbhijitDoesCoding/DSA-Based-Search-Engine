@@ -1,6 +1,6 @@
-# DSA Search Engine V3 — Hybrid Search & Cross-Platform Recommender
+# Cinder Search — Hybrid DSA Search & Recommender
 
-> Self-updating hybrid retrieval engine (**BM25 + `bge-small-en-v1.5` RRF**) with a **multi-profile cross-platform problem recommender** across Codeforces, LeetCode, AtCoder, and CSES — zero paid APIs required.
+> *Cinder Search* — previously DSA Search Engine V3. Self-updating hybrid retrieval engine (**BM25 + `bge-small-en-v1.5` RRF**) with a **multi-profile cross-platform problem recommender** across Codeforces, LeetCode, AtCoder, and CSES — zero paid APIs required.
 
 **Live Demo:** [https://dsa-based-search-engine-zode.onrender.com/](https://dsa-based-search-engine-zode.onrender.com/)
 
