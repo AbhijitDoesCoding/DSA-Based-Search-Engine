@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Search — Hybrid Problem Search & Recommender</title>
+    <meta name="description" content="Hybrid BM25 + bge-small-en-v1.5 search engine and cross-platform problem recommender for Codeforces, LeetCode, AtCoder, and CSES.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141414'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23f97316'%3E%2F_%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <span class="brand-mark">/_</span>
+                <span>DSA Search</span>
+            </a>
+            <div class="nav-right">
+                <a href="/app" class="nav-link">App</a>
+                <a href="/docs" class="nav-link">Docs</a>
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener noreferrer" class="nav-link accent">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 1. HERO + INLINE SEARCH HANDOFF -->
+        <header class="lp-hero">
+            <p class="lp-eyebrow">BM25 + bge-small-en-v1.5 · RRF · v3.0</p>
+            <h1>Hybrid search across <span class="accent-text" id="lp-hero-count">8,288</span> DSA problems.</h1>
+            <p class="lp-subhead">
+                Local 384-dim semantic search fused with field-weighted BM25 across Codeforces, LeetCode, AtCoder, and CSES. Zero paid APIs.
+            </p>
+
+            <form class="search-form" id="lp-search-form" action="/app" method="get">
+                <input
+                    type="text"
+                    id="lp-query-input"
+                    name="q"
+                    class="query-input"
+                    placeholder="Search topics, ratings, or descriptions (e.g. 1800 dp trees)"
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="primary-btn">Search</button>
+            </form>
+
+            <div class="chip-row">
+                <span class="chip-label">Try:</span>
+                <a class="text-chip" href="/app?q=1800%20dp%20trees">1800 dp trees</a>
+                <a class="text-chip" href="/app?q=sliding%20window%20maximum">sliding window maximum</a>
+                <a class="text-chip" href="/app?q=shortest%20path%20weighted%20graph">shortest path weighted graph</a>
+            </div>
+
+            <div class="lp-actions">
+                <a href="/app">Open workspace -&gt;</a>
+                <a href="/app#foryou">For You recommender -&gt;</a>
+                <a href="/docs">Architecture docs -&gt;</a>
+            </div>
+        </header>
+
+        <!-- 2. BENCHMARK STRIP + TABLE -->
+        <section class="lp-section">
+            <p class="section-label">Benchmark · eval.js</p>
+
+            <div class="lp-kpi-strip">
+                <div>
+                    <div class="lp-kpi-value accent" id="lp-kpi-count">8,288</div>
+                    <div class="lp-kpi-label">Indexed Problems</div>
+                    <div class="lp-kpi-sub" id="lp-kpi-enriched">8,281 enriched (99.9%)</div>
+                </div>
+                <div>
+                    <div class="lp-kpi-value">95.8%</div>
+                    <div class="lp-kpi-label">Hit@5 (Hybrid)</div>
+                    <div class="lp-kpi-sub">100.0% Hit@10</div>
+                </div>
+                <div>
+                    <div class="lp-kpi-value">0.856</div>
+                    <div class="lp-kpi-label">MRR@10 (Hybrid)</div>
+                    <div class="lp-kpi-sub">0.796 BM25 · 0.674 MiniLM</div>
+                </div>
+                <div>
+                    <div class="lp-kpi-value">12.5ms</div>
+                    <div class="lp-kpi-label">Embed Latency</div>
+                    <div class="lp-kpi-sub">0.1ms RRF fusion</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="bench-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th class="num">Hit@5</th>
+                            <th class="num">Hit@10</th>
+                            <th class="num">MRR@10</th>
+                            <th class="num">Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BM25 (Keyword)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.796</td>
+                            <td class="num">0.7ms</td>
+                        </tr>
+                        <tr>
+                            <td>Vector (all-MiniLM-L6-v2)</td>
+                            <td class="num">79.2%</td>
+                            <td class="num">83.3%</td>
+                            <td class="num">0.674</td>
+                            <td class="num">15.3ms</td>
+                        </tr>
+                        <tr>
+                            <td>Vector (bge-small-en-v1.5)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">0.906</td>
+                            <td class="num">12.5ms</td>
+                        </tr>
+                        <tr>
+                            <td>Hybrid (BM25 + MiniLM RRF)</td>
+                            <td class="num">91.7%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.815</td>
+                            <td class="num">0.1ms fuse</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>Hybrid (BM25 + BGE-small RRF)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.856</td>
+                            <td class="num">0.1ms fuse</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="lp-caption">Measured on the 8,258-problem snapshot across 24 queries (exact titles, rated tag queries, conceptual paraphrases).</p>
+        </section>
+
+        <!-- 3. CAPABILITIES + CORPUS LINE -->
+        <section class="lp-section">
+            <p class="section-label">Capabilities</p>
+
+            <div class="lp-caps-grid">
+                <div class="lp-cap">
+                    <h2 class="lp-cap-title">01 / Hybrid Retrieval</h2>
+                    <ul>
+                        <li>Exact titles and rated queries like <code>1800 dp trees</code> stay sharp via BM25 (<code>title 3x</code>, <code>tags 2.2x</code>, <code>rating 1.5x</code>).</li>
+                        <li>Paraphrases resolve through quantized <code>bge-small-en-v1.5</code> embeddings (CLS pooling, L2-normalized).</li>
+                        <li><code>Similar</code> reuses stored vectors directly with zero embedding cost.</li>
+                    </ul>
+                </div>
+
+                <div class="lp-cap">
+                    <h2 class="lp-cap-title">02 / Cross-Platform Recommender</h2>
+                    <ul>
+                        <li>Reads public handles only — Codeforces, LeetCode, and AtCoder. No login, no keys.</li>
+                        <li>Maps profiles onto a unified <code>800–3500</code> rating scale and spots under-practiced topics.</li>
+                        <li>Returns 5 unattempted picks in <code>rating +50 to +350</code>, filtered for cosine diversity.</li>
+                    </ul>
+                </div>
+
+                <div class="lp-cap">
+                    <h2 class="lp-cap-title">03 / Weekly CI Sync</h2>
+                    <ul>
+                        <li>GitHub Actions runs every Sunday at <code>03:00 UTC</code> with delta-only scraping and circuit breakers.</li>
+                        <li><code>build-index.js --incremental</code> embeds only new URLs and appends to <code>vectors.bin</code>.</li>
+                        <li>Metadata enricher refreshes ratings, tags, AC rates, and clean excerpts automatically.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lp-corpus-line" id="lp-corpus-line">
+                CORPUS: <strong>Codeforces 4,580</strong> · <strong>LeetCode 3,103</strong> · <strong>CSES 400</strong> · <strong>AtCoder 205</strong>
+            </div>
+        </section>
+
+        <!-- 4. ARCHITECTURE STRIP -->
+        <section class="lp-section">
+            <p class="section-label">Pipeline</p>
+            <div class="code-block">query  -&gt; embed(prefix + q)         // Xenova/bge-small-en-v1.5 · 384-dim · CLS · ONNX
+       -&gt; VectorIndex.search(qVec)  // 4x unrolled dot on Float32Array (12.1 MiB)
+       -&gt; BM25Index.search(q)       // title 3x · tags 2.2x · rating/diff 1.5x · excerpt 1x
+       -&gt; fuseRRF(vec, bm25)        // k=60 · w_vec=1.0 · w_bm25=0.85 -&gt; top 60
+
+sync   -&gt; Sunday 03:00 UTC          // delta scrape -&gt; --incremental embed -&gt; enrich -&gt; push</div>
+            <div class="lp-arch-link">
+                <a href="/docs">Full architecture &amp; API docs -&gt;</a>
+            </div>
+        </section>
+
+        <!-- 5. FOOTER -->
+        <footer class="footer">
+            <span id="lp-footer-stats">8,288 indexed · bge-small-en-v1.5 · 384-dim · zero paid APIs</span>
+            <div class="footer-links">
+                <a href="/app">App</a>
+                <a href="/docs">Docs</a>
+                <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/landing.js"></script>
+</body>
+</html>

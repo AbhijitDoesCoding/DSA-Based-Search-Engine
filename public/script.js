@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────
-// DSA Search Client (V3.1 — Clean Industrial UI)
+// DSA Search Workspace Client (XSS-hardened, CSP-clean)
 // ─────────────────────────────────────────────
 
 const searchForm = document.getElementById("search-form");
@@ -44,13 +44,26 @@ let similarActive = false;
 let indexSummaryText = "BM25 + bge-small-en-v1.5 (RRF)";
 
 function escapeHtml(text = "") {
-  const div = document.createElement("div");
-  div.textContent = String(text);
-  return div.innerHTML;
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeHttpUrl(raw = "") {
+  try {
+    const u = new URL(String(raw));
+    if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+    return "#";
+  } catch {
+    return "#";
+  }
 }
 
 function getPlatformCode(platform = "") {
-  const p = platform.toLowerCase();
+  const p = String(platform).toLowerCase();
   if (p.includes("codeforces")) return "CF";
   if (p.includes("leetcode")) return "LC";
   if (p.includes("atcoder")) return "AC";
@@ -112,9 +125,10 @@ async function loadStatsAndFacets() {
 
     if (statsRes.ok) {
       const stats = await statsRes.json();
-      document.getElementById("hero-count").textContent = stats.totalProblems.toLocaleString();
+      const total = Number(stats.totalProblems) || 0;
+      document.getElementById("hero-count").textContent = total.toLocaleString();
       const synced = formatDateShort(stats.lastUpdated);
-      indexSummaryText = `${stats.totalProblems.toLocaleString()} indexed · ${stats.model}${synced ? ` · synced ${synced}` : ""}`;
+      indexSummaryText = `${total.toLocaleString()} indexed · ${stats.model || "bge-small-en-v1.5"}${synced ? ` · synced ${synced}` : ""}`;
       updateFooter();
     }
 
@@ -122,14 +136,14 @@ async function loadStatsAndFacets() {
       const facets = await facetsRes.json();
       platformFilter.innerHTML =
         `<option value="all">All</option>` +
-        facets.platforms
+        (facets.platforms || [])
           .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
           .join("");
 
       tagFilter.innerHTML =
         `<option value="all">All</option>` +
-        facets.tags
-          .map((t) => `<option value="${escapeHtml(t.tag)}">${escapeHtml(t.tag)} (${t.count})</option>`)
+        (facets.tags || [])
+          .map((t) => `<option value="${escapeHtml(t.tag)}">${escapeHtml(t.tag)} (${escapeHtml(Number(t.count) || 0)})</option>`)
           .join("");
     }
   } catch (err) {
@@ -144,15 +158,24 @@ async function loadStatsAndFacets() {
 function getHistory() {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((q) => typeof q === "string" && q.trim().length > 0).slice(0, 5);
   } catch {
     return [];
   }
 }
 
 function saveToHistory(query) {
-  const history = [query, ...getHistory().filter((q) => q !== query)].slice(0, 5);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  try {
+    const clean = String(query).trim().slice(0, 120);
+    if (!clean) return;
+    const history = [clean, ...getHistory().filter((q) => q !== clean)].slice(0, 5);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Ignore storage quota/privacy mode errors
+  }
   renderChipRow();
 }
 
@@ -168,51 +191,54 @@ function renderChipRow() {
 }
 
 // ─────────────────────────────────────────────
-// Clean 3-Level Card Renderer
+// Clean 3-Level Card Renderer (strictly escaped)
 // ─────────────────────────────────────────────
 
 function renderProblemCard(p, { reason = null, showMetaScore = true } = {}) {
   const code = getPlatformCode(p.platform);
-  const ratingLabel = p.rating
+  const safeUrl = escapeHtml(safeHttpUrl(p.url));
+  const ratingLabel = p.rating != null
     ? String(p.rating)
     : p.difficulty
-      ? p.difficulty
+      ? String(p.difficulty)
       : "";
   const isHard = p.difficulty === "hard";
 
-  const tags = (p.tags || []).slice(0, 4);
+  const tags = Array.isArray(p.tags) ? p.tags.slice(0, 4) : [];
   const tagsHtml = tags
     .map((t) => `<button type="button" class="tag-link" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
     .join("");
 
-  const metaParts = [p.platform];
-  if (p.acRate != null) metaParts.push(`${p.acRate}% AC`);
-  else if (p.solvedCount != null) metaParts.push(`${p.solvedCount.toLocaleString()} solved`);
+  const metaParts = [escapeHtml(p.platform || "Other")];
+  if (p.acRate != null) metaParts.push(`${escapeHtml(p.acRate)}% AC`);
+  else if (p.solvedCount != null) metaParts.push(`${escapeHtml(Number(p.solvedCount).toLocaleString())} solved`);
 
   if (showMetaScore) {
     if (p.matchSource === "both") {
       metaParts.push(`<span class="meta-source">hybrid</span>`);
     } else if (p.matchSource === "keyword") {
-      metaParts.push(`bm25`);
-    } else if (p.matchSource === "semantic" && p.vectorScore) {
+      metaParts.push("bm25");
+    } else if (p.matchSource === "semantic" && p.vectorScore != null) {
       metaParts.push(`${escapeHtml(p.vectorScore)}%`);
-    } else if (similarActive && p.semanticScore) {
+    } else if (similarActive && p.semanticScore != null) {
       metaParts.push(`${escapeHtml(p.semanticScore)}%`);
     }
   }
+
+  const safeId = Number.isInteger(p.id) ? String(p.id) : "";
 
   return `
     <article class="card">
       <div class="card-top">
         <div class="card-title-group">
-          <span class="plat-code" title="${escapeHtml(p.platform)}">${code}</span>
-          <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="card-title">
+          <span class="plat-code" title="${escapeHtml(p.platform)}">${escapeHtml(code)}</span>
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="card-title">
             ${escapeHtml(p.title)}
           </a>
         </div>
         <div class="card-right">
           ${ratingLabel ? `<span class="rating-mono ${isHard ? "is-hard" : ""}">${escapeHtml(ratingLabel)}</span>` : ""}
-          <button type="button" class="similar-btn" data-url="${escapeHtml(p.url)}" data-id="${p.id ?? ""}">Similar</button>
+          <button type="button" class="similar-btn" data-url="${safeUrl}" data-id="${escapeHtml(safeId)}">Similar</button>
         </div>
       </div>
       ${reason ? `<p class="card-reason">${escapeHtml(reason)}</p>` : (p.excerpt ? `<p class="card-excerpt">${escapeHtml(p.excerpt)}</p>` : "")}
@@ -231,22 +257,25 @@ function renderProblemCard(p, { reason = null, showMetaScore = true } = {}) {
 function renderResults() {
   let filtered = [...allResults];
 
-  const pVal = platformFilter.value;
-  if (pVal !== "all") filtered = filtered.filter((r) => r.platform === pVal);
+  // Re-filter locally when browsing Similar results (server already filters /search)
+  if (similarActive) {
+    const pVal = platformFilter.value;
+    if (pVal !== "all") filtered = filtered.filter((r) => r.platform === pVal);
 
-  const dVal = difficultyFilter.value;
-  if (dVal !== "all") filtered = filtered.filter((r) => r.difficulty === dVal);
+    const dVal = difficultyFilter.value;
+    if (dVal !== "all") filtered = filtered.filter((r) => r.difficulty === dVal);
 
-  const tVal = tagFilter.value;
-  if (tVal !== "all") {
-    filtered = filtered.filter((r) =>
-      (r.tags || []).some((t) => t.toLowerCase() === tVal.toLowerCase())
-    );
+    const tVal = tagFilter.value;
+    if (tVal !== "all") {
+      filtered = filtered.filter((r) =>
+        (r.tags || []).some((t) => String(t).toLowerCase() === tVal.toLowerCase())
+      );
+    }
   }
 
   const sVal = sortBy.value;
   if (sVal === "title-asc") {
-    filtered.sort((a, b) => a.title.localeCompare(b.title));
+    filtered.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   } else if (sVal === "rating-asc") {
     filtered.sort((a, b) => (a.rating ?? 9999) - (b.rating ?? 9999));
   } else if (sVal === "rating-desc") {
@@ -260,11 +289,11 @@ function renderResults() {
   const pageItems = filtered.slice(0, visibleCount);
 
   const modeLabel = similarActive ? "vector neighbors" : (lastMeta?.mode || "hybrid");
-  const latLabel = lastMeta?.latencyMs != null ? `${lastMeta.latencyMs}ms` : "";
+  const latLabel = lastMeta?.latencyMs != null ? `${Number(lastMeta.latencyMs)}ms` : "";
   resultsMeta.classList.remove("hidden");
   resultsMeta.innerHTML =
-    `<span>${visibleCount} of ${totalCount} results</span>` +
-    `<span>${escapeHtml(modeLabel)}${latLabel ? ` · ${latLabel}` : ""}</span>`;
+    `<span>${escapeHtml(visibleCount)} of ${escapeHtml(totalCount)} results</span>` +
+    `<span>${escapeHtml(modeLabel)}${latLabel ? ` · ${escapeHtml(latLabel)}` : ""}</span>`;
 
   loadMoreBtn.classList.toggle("hidden", visibleCount >= totalCount);
 
@@ -314,7 +343,7 @@ async function runSearch(query) {
     lastMeta = data.meta || null;
     currentPage = 1;
 
-    if (lastMeta?.latencyMs != null) updateFooter(`${lastMeta.latencyMs}ms`);
+    if (lastMeta?.latencyMs != null) updateFooter(`${Number(lastMeta.latencyMs)}ms`);
     renderResults();
   } catch (err) {
     resultsDiv.innerHTML = `<div class="status-msg">Error: ${escapeHtml(err.message)}</div>`;
@@ -344,7 +373,7 @@ async function runFindSimilar({ url, id }) {
   loadMoreBtn.classList.add("hidden");
 
   try {
-    const body = url ? { url, k: 18 } : { id: Number(id), k: 18 };
+    const body = url && url !== "#" ? { url, k: 18 } : { id: Number(id), k: 18 };
     const res = await fetch("/similar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -370,7 +399,7 @@ async function runFindSimilar({ url, id }) {
     tagFilter.value = "all";
     sortBy.value = "relevance";
 
-    if (lastMeta?.latencyMs != null) updateFooter(`${lastMeta.latencyMs}ms`);
+    if (lastMeta?.latencyMs != null) updateFooter(`${Number(lastMeta.latencyMs)}ms`);
     renderResults();
     similarBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (err) {
@@ -418,40 +447,44 @@ recForm.addEventListener("submit", async (e) => {
     }
 
     const prof = data.profile;
-    const connectedLine = prof.connectedPlatforms
+    const connectedLine = (prof.connectedPlatforms || [])
       .map((cp) => {
         const extra = cp.breakdown
-          ? ` (E${cp.breakdown.easy}/M${cp.breakdown.medium}/H${cp.breakdown.hard})`
+          ? ` (E${escapeHtml(cp.breakdown.easy)}/M${escapeHtml(cp.breakdown.medium)}/H${escapeHtml(cp.breakdown.hard)})`
           : "";
-        return `<span><strong>${escapeHtml(cp.platform)}</strong> @${escapeHtml(cp.handle)} · ${cp.solvedCount} solved${extra}</span>`;
+        return `<span><strong>${escapeHtml(cp.platform)}</strong> @${escapeHtml(cp.handle)} · ${escapeHtml(cp.solvedCount)} solved${extra}</span>`;
       })
       .join("");
 
-    const strongText = prof.strengths.length
+    const strongText = prof.strengths?.length
       ? prof.strengths.map((s) => `${s.tag} (${s.solved})`).join(", ")
       : "—";
-    const weakText = prof.weakTopics
+    const weakText = (prof.weakTopics || [])
       .map((w) => `${w.tag} (${w.solved})`)
       .join(", ");
+
+    const rangeLow = escapeHtml(prof.targetRange?.[0] ?? "—");
+    const rangeHigh = escapeHtml(prof.targetRange?.[1] ?? "—");
+    const lat = escapeHtml(data.meta?.latencyMs ?? "—");
 
     recProfileOutput.innerHTML = `
       <div class="profile-strip">
         <div class="profile-metrics">
           <div class="p-metric">
             <span class="p-label">Est. Rating</span>
-            <span class="p-value accent">${prof.estimatedRating}</span>
+            <span class="p-value accent">${escapeHtml(prof.estimatedRating)}</span>
           </div>
           <div class="p-metric">
             <span class="p-label">Target Band</span>
-            <span class="p-value">${prof.targetRange[0]}–${prof.targetRange[1]}</span>
+            <span class="p-value">${rangeLow}–${rangeHigh}</span>
           </div>
           <div class="p-metric">
             <span class="p-label">Total Solved</span>
-            <span class="p-value">${prof.totalSolved.toLocaleString()}</span>
+            <span class="p-value">${escapeHtml(Number(prof.totalSolved || 0).toLocaleString())}</span>
           </div>
           <div class="p-metric">
             <span class="p-label">Latency</span>
-            <span class="p-value">${data.meta?.latencyMs ?? "—"}ms</span>
+            <span class="p-value">${lat}ms</span>
           </div>
         </div>
         <div class="connected-line">${connectedLine}</div>
@@ -464,8 +497,8 @@ recForm.addEventListener("submit", async (e) => {
     `;
     recProfileOutput.classList.remove("hidden");
 
-    if (data.meta?.latencyMs != null) updateFooter(`${data.meta.latencyMs}ms`);
-    recResults.innerHTML = data.recommendations
+    if (data.meta?.latencyMs != null) updateFooter(`${Number(data.meta.latencyMs)}ms`);
+    recResults.innerHTML = (data.recommendations || [])
       .map((rec) => renderProblemCard(rec, { reason: rec.reason, showMetaScore: false }))
       .join("");
 
@@ -518,7 +551,7 @@ clearSimilarBtn.addEventListener("click", () => {
     allResults = lastSearchBackup.allResults;
     lastMeta = lastSearchBackup.lastMeta;
     currentPage = lastSearchBackup.currentPage;
-    updateFooter(lastMeta?.latencyMs != null ? `${lastMeta.latencyMs}ms` : null);
+    updateFooter(lastMeta?.latencyMs != null ? `${Number(lastMeta.latencyMs)}ms` : null);
     renderResults();
   } else {
     allResults = [];
@@ -548,11 +581,7 @@ document.addEventListener("click", (e) => {
     similarBanner.classList.add("hidden");
     similarActive = false;
     switchTab("search");
-    if ([...tagFilter.options].some((o) => o.value === tag)) {
-      tagFilter.value = tag;
-    } else {
-      tagFilter.value = "all";
-    }
+    tagFilter.value = [...tagFilter.options].some((o) => o.value === tag) ? tag : "all";
     queryInput.value = tag;
     runSearch(tag);
   }
@@ -569,6 +598,20 @@ document.addEventListener("keydown", (e) => {
   queryInput.focus();
 });
 
-// Init
+// ─────────────────────────────────────────────
+// Init (+ support /app?q=... and /app#foryou handoffs from /)
+// ─────────────────────────────────────────────
+
 renderChipRow();
-loadStatsAndFacets();
+loadStatsAndFacets().then(() => {
+  if (window.location.hash === "#foryou") {
+    switchTab("foryou");
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const initialQ = (params.get("q") || "").trim().slice(0, 500);
+  if (initialQ) {
+    queryInput.value = initialQ;
+    runSearch(initialQ);
+  }
+});

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docs — DSA Search</title>
+    <meta name="description" content="Architecture documentation for DSA Search V3: BM25 + bge-small-en-v1.5 hybrid search (RRF), cross-platform recommender, and weekly incremental sync.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141414'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23f97316'%3E%2F_%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <span class="brand-mark">/_</span>
+                <span>DSA Search</span>
+            </a>
+            <div class="nav-right">
+                <a href="/app" class="nav-link">App</a>
+                <a href="https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine" target="_blank" rel="noopener noreferrer" class="nav-link accent">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="docs-container">
+        <header class="docs-header">
+            <h1>Architecture <span class="accent-text">Docs</span></h1>
+            <p>Hybrid BM25 + bge-small-en-v1.5 retrieval, cross-platform recommendations, and weekly incremental indexing.</p>
+        </header>
+
+        <section class="docs-section">
+            <h2>Retrieval Stack</h2>
+            <p>
+                Pure keyword search misses paraphrases. Pure vector search misses exact titles and rated tag queries like <code>1800 dp trees</code>.
+                DSA Search runs both in parallel and merges rankings with <strong>Reciprocal Rank Fusion (RRF)</strong>.
+            </p>
+            <div class="code-block">query -&gt; embed(QUERY_PREFIX + q)    // bge-small-en-v1.5, CLS, 384-dim
+      -&gt; VectorIndex.scoreAll(qVec)   // dot product on Float32Array
+      -&gt; BM25Index.search(q)          // title 3x, tags 2.2x, rating 1.5x
+      -&gt; fuseRRF(vecHits, bm25Hits)   // sum(weight / (60 + rank(d)))</div>
+        </section>
+
+        <section class="docs-section">
+            <h2>Benchmark (eval.js)</h2>
+            <p>Measured on the 8,258-problem snapshot across 24 queries (exact titles, rated tag queries, and conceptual paraphrases). Live index is now 8,288 problems via weekly auto-sync.</p>
+            <div class="table-wrap">
+                <table class="bench-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th class="num">Hit@5</th>
+                            <th class="num">Hit@10</th>
+                            <th class="num">MRR@10</th>
+                            <th class="num">Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>BM25 (Keyword)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.796</td>
+                            <td class="num">0.7ms</td>
+                        </tr>
+                        <tr>
+                            <td>Vector (all-MiniLM-L6-v2)</td>
+                            <td class="num">79.2%</td>
+                            <td class="num">83.3%</td>
+                            <td class="num">0.674</td>
+                            <td class="num">15.3ms</td>
+                        </tr>
+                        <tr>
+                            <td>Vector (bge-small-en-v1.5)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">0.906</td>
+                            <td class="num">12.5ms</td>
+                        </tr>
+                        <tr>
+                            <td>Hybrid (BM25 + MiniLM RRF)</td>
+                            <td class="num">91.7%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.815</td>
+                            <td class="num">0.1ms fuse</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>Hybrid (BM25 + BGE-small RRF)</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">100.0%</td>
+                            <td class="num">0.856</td>
+                            <td class="num">0.1ms fuse</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="docs-section">
+            <h2>Embeddings &amp; Vector Store</h2>
+            <p>
+                Documents are embedded locally with <code>Xenova/bge-small-en-v1.5</code> (quantized ONNX, 384-dim, CLS pooling, L2-normalized) via <code>@xenova/transformers</code>.
+                Vectors are packed into a single contiguous binary <code>Float32Array</code> file (<code>corpus/vector-index/vectors.bin</code>) with an 8-byte header (<code>dim</code>, <code>count</code>).
+            </p>
+            <div class="code-block">// Dot product on L2-normalized vectors equals cosine similarity
+dot = sum(queryVec[j] * vectors[offset + j])   // 4x loop-unrolled
+
+// Find Similar reuses stored vector directly (zero embedding cost)
+vectorIndex.searchSimilar(targetIdx, k)</div>
+            <p>
+                For 100k+ vectors, swap <code>vectorIndex.search()</code> for an HNSW index (Pinecone, Qdrant, Weaviate, or FAISS) with no change to the embedding model or fusion layer.
+            </p>
+        </section>
+
+        <section class="docs-section">
+            <h2>Cross-Platform Recommender</h2>
+            <p>
+                <code>POST /recommend</code> accepts any combination of public handles and isolates each API call with timeouts so partial failures degrade gracefully.
+            </p>
+            <ul class="step-list">
+                <li><span class="step-idx">01</span><span><strong>Codeforces</strong> — official public API (rating, full solved history, exact tags).</span></li>
+                <li><span class="step-idx">02</span><span><strong>AtCoder</strong> — Kenkoooo public API (AC history + difficulty models).</span></li>
+                <li><span class="step-idx">03</span><span><strong>LeetCode</strong> — public GraphQL (Easy/Medium/Hard counts, topic counts, 20 recent ACs).</span></li>
+                <li><span class="step-idx">04</span><span><strong>Scoring &amp; diversity</strong> — maps ratings to one scale (800–3500), targets <code>rating + 50</code> to <code>+350</code>, boosts under-practiced tags, and rejects near-duplicates using <code>vectors.bin</code> cosine similarity.</span></li>
+            </ul>
+        </section>
+
+        <section class="docs-section">
+            <h2>API &amp; Security</h2>
+            <div class="code-block">POST /search     { query, mode, platform, difficulty, tag, k }
+POST /similar    { url | id, k }
+POST /recommend  { codeforces, leetcode, atcoder, count }
+GET  /stats      live counts, difficulties, topTags, lastUpdated
+GET  /facets     filter options
+GET  /status     health check + version</div>
+            <p>
+                Static assets are served strictly from <code>public/</code> (dotfiles denied). API routes enforce strict input validation, per-IP rate limiting, 16KB JSON body limits, strict CSP + security headers, and generic 500 responses.
+            </p>
+            <p>
+                A weekly GitHub Actions workflow (<code>.github/workflows/sync-problems.yml</code>) runs delta-only scrapers with failure circuit breakers, calls <code>node build-index.js --incremental</code>, refreshes metadata, validates HTTPS URLs &amp; counts, and commits back to <code>main</code>.
+            </p>
+        </section>
+
+        <section class="docs-section">
+            <h2>References</h2>
+            <a class="res-link" href="https://huggingface.co/BAAI/bge-small-en-v1.5" target="_blank" rel="noopener noreferrer">BAAI/bge-small-en-v1.5 on Hugging Face</a>
+            <a class="res-link" href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf" target="_blank" rel="noopener noreferrer">Reciprocal Rank Fusion (Cormack, Clarke, Buettcher)</a>
+            <a class="res-link" href="https://arxiv.org/abs/1603.09320" target="_blank" rel="noopener noreferrer">HNSW: Efficient and Robust ANN Search (Malkov &amp; Yashunin, 2016)</a>
+        </section>
+
+        <footer class="footer">
+            <span>Built by Abhijit Balpande</span>
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <a href="/app">App</a>
+                <a href="https://github.com/AbhijitDoesCoding" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/abhijit-balpande/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
