@@ -45,7 +45,7 @@
 
         <section class="docs-section">
             <h2>Benchmark (eval.js)</h2>
-            <p>Measured on the 8,258-problem snapshot across 24 queries (exact titles, rated tag queries, and conceptual paraphrases). Live index is now 8,288 problems via weekly auto-sync.</p>
+            <p>Measured on the <strong>15,387-problem index</strong> across 24 queries (exact titles, rated tag queries, and conceptual paraphrases). All 4 platforms run with zero browser/Puppeteer dependencies.</p>
             <div class="table-wrap">
                 <table class="bench-table">
                     <thead>
@@ -62,36 +62,22 @@
                             <td>BM25 (Keyword)</td>
                             <td class="num">95.8%</td>
                             <td class="num">100.0%</td>
-                            <td class="num">0.796</td>
-                            <td class="num">0.7ms</td>
-                        </tr>
-                        <tr>
-                            <td>Vector (all-MiniLM-L6-v2)</td>
-                            <td class="num">79.2%</td>
-                            <td class="num">83.3%</td>
-                            <td class="num">0.674</td>
-                            <td class="num">15.3ms</td>
+                            <td class="num">0.843</td>
+                            <td class="num">1.2ms</td>
                         </tr>
                         <tr>
                             <td>Vector (bge-small-en-v1.5)</td>
                             <td class="num">95.8%</td>
-                            <td class="num">95.8%</td>
-                            <td class="num">0.906</td>
-                            <td class="num">12.5ms</td>
-                        </tr>
-                        <tr>
-                            <td>Hybrid (BM25 + MiniLM RRF)</td>
-                            <td class="num">91.7%</td>
                             <td class="num">100.0%</td>
-                            <td class="num">0.815</td>
-                            <td class="num">0.1ms fuse</td>
+                            <td class="num">0.829</td>
+                            <td class="num">21.8ms</td>
                         </tr>
                         <tr class="highlight">
                             <td>Hybrid (BM25 + BGE-small RRF)</td>
                             <td class="num">95.8%</td>
-                            <td class="num">100.0%</td>
-                            <td class="num">0.856</td>
-                            <td class="num">0.1ms fuse</td>
+                            <td class="num">95.8%</td>
+                            <td class="num">0.851</td>
+                            <td class="num">0.2ms fuse</td>
                         </tr>
                     </tbody>
                 </table>

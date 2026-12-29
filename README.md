@@ -18,15 +18,13 @@
 
 ## Benchmark (`npm run eval`)
 
-Measured on the **8,258-problem snapshot** across **24 queries** (exact titles, rated tag queries like `"1800 dp trees"`, and conceptual paraphrases). Live index is currently **8,262 English problems** (26 Russian-only CF problems purged, 223 AtCoder `Editorial` titles cleaned).
+Measured on **15,387 English problems** (`Codeforces: 11,599`, `LeetCode: 3,183`, `CSES: 400`, `AtCoder: 205`) across **24 queries** (exact titles, rated tag queries like `"1800 dp trees"`, and conceptual paraphrases).
 
 | Method | Hit@5 | Hit@10 | MRR@10 | Avg Latency |
 |---|---:|---:|---:|---:|
-| BM25 (Keyword) | 95.8% | 100.0% | 0.796 | 0.7ms |
-| Vector (`all-MiniLM-L6-v2`) | 79.2% | 83.3% | 0.674 | 15.3ms (incl. embed) |
-| Vector (`bge-small-en-v1.5`) | 95.8% | 95.8% | **0.906** | **12.5ms (incl. embed)** |
-| Hybrid (BM25 + MiniLM RRF) | 91.7% | 100.0% | 0.815 | 0.1ms (fusion) |
-| **Hybrid (BM25 + BGE-small RRF)** | **95.8%** | **100.0%** | **0.856** | **0.1ms (fusion)** |
+| BM25 (Keyword) | 95.8% | 100.0% | 0.843 | 1.2ms |
+| Vector (`bge-small-en-v1.5`) | 95.8% | 100.0% | 0.829 | 21.8ms (incl. embed) |
+| **Hybrid (BM25 + BGE-small RRF)** | **95.8%** | **95.8%** | **0.851** | **0.2ms (fusion)** |
 
 ---
 
@@ -55,7 +53,7 @@ DSA-Based-Search-Engine/
 ├── corpus/
 │   ├── all-problems.json                # Merged corpus with metadata
 │   └── vector-index/
-│       ├── vectors.bin                  # Contiguous Float32Array (8288 × 384)
+│       ├── vectors.bin                  # Contiguous Float32Array (15387 × 384, 22.5 MB)
 │       └── metadata.json                # Clean excerpts, ratings, difficulties, tags
 ├── utils/
 │   ├── bm25.js                          # Pure-JS BM25 inverted index + RRF fusion
