@@ -29,8 +29,6 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        env:
-          PUPPETEER_SKIP_DOWNLOAD: "true"
         run: npm ci --no-audit --no-fund
 
       - name: Scrape latest problems (delta-only)
@@ -41,7 +39,8 @@ jobs:
             echo "Invalid MAX_NEW value, clamping to 30"
             MAX_NEW=30
           fi
-          node scrapeCodeforces.js --max-new="$MAX_NEW"
+          node scrapeCodeforces.js --api-only --max-new="$MAX_NEW"
+          node scrapeLeetcode.js --max-new="$MAX_NEW"
           node scrapeAtcoder.js --max-new="$MAX_NEW"
           node scrapeCses.js --max-new="$MAX_NEW"
           node utils/merge.js
