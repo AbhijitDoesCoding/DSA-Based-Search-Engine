@@ -1,151 +1,133 @@
-# DSA Search Engine V2 — Semantic Search
+# DSA Search Engine V3 — Hybrid Search & Cross-Platform Recommender
 
-> **V2 upgrade:** Replaced TF-IDF with Sentence Transformers + pure-JS flat vector index. Same embedding model family used by Pinecone, Qdrant, and Weaviate.
+> **V3 upgrade:** Evolved from a static semantic search box into a **self-updating hybrid retrieval engine (BM25 + Dense Vector RRF)** with a **multi-profile cross-platform problem recommender** across Codeforces, LeetCode, AtCoder, and CSES — zero paid APIs required.
 
 🚀 **Live Demo:** [https://dsa-based-search-engine-zode.onrender.com/](https://dsa-based-search-engine-zode.onrender.com/)
 
 ---
 
-## ✨ What's New in V2
+## ⚡ What's New in V3
 
-| Feature | V1 (TF-IDF) | V2 (Semantic) |
+| Area | V2 | V3 |
 |---|---|---|
-| **Search Type** | Keyword matching | Meaning-based semantic search |
-| **Model** | None | `all-MiniLM-L6-v2` (384-dim) |
-| **Index** | 30MB JSON | Compact binary Float32Array |
-| **Search Speed** | O(n) linear scan | ~5-15ms flat cosine search (4× loop unrolling) |
-| **Query: "graph traversal"** | Only exact matches | Finds BFS, DFS, pathfinding problems |
-| **API Keys** | Not needed | Not needed (fully local) |
+| **Retrieval** | Vector-only (`all-MiniLM-L6-v2`) | **Hybrid: BM25 + Float32Array Vector (RRF)** |
+| **Metadata** | Title + raw noisy excerpt | **99.9% enriched** (8,251/8,258) ratings, difficulties, topic tags, AC rates, clean excerpts |
+| **Discovery** | Search box only | **Find Similar** (zero-cost vector neighbors) + **For You (Next 5)** cross-platform recommender |
+| **Indexing** | Full rebuild only (~10–20 min) | **Incremental mode** (`--incremental`) embeds only new URLs in seconds |
+| **Automation** | Manual scraping | **GitHub Actions weekly sync** (`.github/workflows/sync-problems.yml`) |
+| **Evaluation** | None | **`npm run eval`** benchmark (`Hit@5`, `Hit@10`, `MRR@10`, latency) |
+
+---
+
+## 📊 Real Retrieval Benchmark (`npm run eval`)
+
+Measured on **8,258 indexed problems** across 16 realistic DSA queries (exact titles, conceptual queries, and rated tag queries like `"1800 dp trees"`):
+
+| Method | Hit@5 | Hit@10 | MRR@10 | Avg Latency |
+|---|---:|---:|---:|---:|
+| **BM25 (Keyword)** | 100.0% | 100.0% | 0.869 | 0.9ms |
+| **Vector (`all-MiniLM-L6-v2`)** | 75.0% | 81.3% | 0.651 | 15.1ms (incl. embed) |
+| **Hybrid (BM25 + Vector RRF)** | **93.8%** | **100.0%** | **0.866** | **0.3ms (fusion)** |
+
+> **Why Hybrid matters:** Vector-only search completely missed exact titles like `"Two Sum"` and numeric/tag queries like `"1800 dp trees"` (`MRR 0.00`). Fusing BM25 + dense vectors via Reciprocal Rank Fusion lifted `Hit@10` from **81.3% → 100.0%** and `MRR@10` from **0.651 → 0.866** while keeping semantic recall on natural-language problem descriptions.
+
+---
+
+## 🎯 Cross-Platform "Next 5" Recommender (`POST /recommend`)
+
+Enter any combination of public handles — no logins or API keys required:
+- **Codeforces** (official public API): rating, max rating, full solved history, exact tags
+- **AtCoder** (Kenkoooo public API): full AC history + problem difficulty models
+- **LeetCode** (public GraphQL): Easy/Medium/Hard counts, topic tag counts, 20 recent ACs *(full solved list is private on LeetCode)*
+- **CSES**: no public user API, though CSES problems can still appear in recommendations
+
+How it picks the next 5:
+1. Maps all connected profiles onto a **unified rating scale (800–3500)**
+2. Builds a combined **tag mastery map** to spot weak/under-practiced core topics
+3. Excludes already-solved problems and targets the **growth zone** (`rating + 50` to `+350`)
+4. Uses `vectors.bin` cosine similarity to enforce **semantic diversity** across the 5 picks
+5. Returns explainable reasons on every card (e.g., weak topic + growth-zone delta)
+
+Each platform fetch is isolated with timeouts and graceful fallback — if one API is unreachable, the others still succeed.
+
+---
+
+## 🏗️ Architecture
+
+```
+DSA-Based-Search-Engine/
+├── .github/workflows/
+│   └── sync-problems.yml          # Weekly delta scrape + incremental embed + enrich
+├── corpus/
+│   ├── all-problems.json          # Merged corpus with metadata
+│   └── vector-index/
+│       ├── vectors.bin            # Packed Float32Array (8258 × 384)
+│       └── metadata.json          # Clean excerpts, ratings, difficulties, tags, lastUpdated
+├── utils/
+│   ├── bm25.js                    # Pure-JS BM25 inverted index + Reciprocal Rank Fusion
+│   ├── embed.js                   # Singleton @xenova/transformers wrapper
+│   ├── enrichMetadata.js          # Fast zero-browser CF/AtCoder/LeetCode metadata enricher
+│   ├── recommender.js             # Multi-profile cross-platform recommendation engine
+│   ├── textClean.js               # Boilerplate/LaTeX cleaner + cross-platform rating/tag maps
+│   ├── vectorStore.js             # Pure-JS Float32Array vector index + searchSimilar()
+│   └── merge.js                   # Deduplicating corpus merger
+├── build-index.js                 # Full & --incremental vector index builder
+├── eval.js                        # BM25 vs Vector vs Hybrid benchmark harness
+├── index.js                       # Express 5 API (/search, /similar, /recommend, /stats, /facets)
+├── scrapeCodeforces.js            # No contest cap + metadata + --max-new
+├── scrapeAtcoder.js               # Kenkoooo API (all ABC/ARC/AGC) + ratings + --max-new
+├── scrapeCses.js                  # CSES scraper
+├── scrapeLeetcode.js              # LeetCode scraper
+├── index.html                     # Dual-tab UI (Hybrid Search + For You)
+├── script.js                      # Frontend client with live stats, filters & Find Similar
+├── styles.css                     # Dark industrial grid theme
+└── docs.html                      # Technical documentation
+```
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git
+cd DSA-Based-Search-Engine
+npm install
+
+# Run server (uses pre-built vector index in corpus/vector-index/)
+npm start
+```
+
+### Useful Scripts
+
+```bash
+npm run enrich                   # Refresh ratings, tags, AC rates & clean excerpts (~40s)
+npm run build-index:incremental  # Embed ONLY newly added problems and append to vectors.bin
+npm run build-index              # Full rebuild from scratch
+npm run eval                     # Run BM25 vs Vector vs Hybrid retrieval benchmark
+npm run scrape                   # Scrape all platforms and merge
+```
+
+---
+
+## 🔌 API Endpoints
+
+- `POST /search` — `{ query, mode: "hybrid"|"semantic"|"keyword", platform, difficulty, tag, k }`
+- `POST /similar` — `{ url | id, k }` (zero-cost nearest neighbors from stored vectors)
+- `POST /recommend` — `{ codeforces, leetcode, atcoder, count }` (multi-profile next 5)
+- `GET /stats` — live corpus count, enriched count, platform/difficulty breakdown, `lastUpdated`
+- `GET /facets` — available platforms, difficulties, and top topic tags
+- `GET /status` — health check + index version
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Node.js, Express
-- **Embeddings:** [`@xenova/transformers`](https://github.com/xenova/transformers.js) — `all-MiniLM-L6-v2` (ONNX, runs locally)
-- **Vector Index:** Pure-JS flat vector index (`utils/vectorStore.js`) — Float32Array packed binary, dot product cosine search
-- **Frontend:** HTML5, Vanilla CSS (glassmorphism dark theme), Vanilla JS
-- **Data:** Scraped from Codeforces, LeetCode, AtCoder, CSES — 8,258+ problems
+- **Backend:** Node.js, Express 5
+- **Embeddings:** `@xenova/transformers` (`all-MiniLM-L6-v2`, 384-dim quantized ONNX, fully local)
+- **Retrieval:** Pure-JS BM25 + contiguous `Float32Array` vector index fused via RRF
+- **Automation:** GitHub Actions scheduled weekly sync (delta-only)
+- **Frontend:** Vanilla HTML/CSS/JS
 
----
+## 📄 License
 
-## 🚀 Getting Started
-
-### 1. Install Dependencies
-
-```bash
-npm install
-```
-
-> First install downloads `@xenova/transformers`. Node.js 18+ required.
-
-### 2. Build the Semantic Index
-
-```bash
-npm run build-index
-```
-
-This will:
-1. Download `all-MiniLM-L6-v2` model weights (~45MB, one-time, cached locally)
-2. Generate 384-dim embeddings for all 8,258 problems (~10-20 min on CPU)
-3. Build and save the flat vector index to `corpus/vector-index/`
-
-### 3. Start the Server
-
-```bash
-npm start
-```
-
-Server will start at `http://localhost:3000`. Ready in ~2-3 seconds (loads the pre-built index).
-
----
-
-## 🧠 How Semantic Search Works
-
-### Traditional TF-IDF (V1)
-- Represents documents as sparse bags of words
-- `"find shortest path"` only matches documents with those exact words
-- Misses: BFS, Dijkstra, minimum distance problems
-
-### Sentence Embeddings (V2)
-- Converts text into a 384-dimensional dense vector capturing **meaning**
-- `"find shortest path"` → similar vector to `"BFS minimum distance graph traversal"`
-- Understands synonyms, related concepts, paraphrases
-
-### The Model: `all-MiniLM-L6-v2`
-- Fine-tuned on **1+ billion** sentence pairs via contrastive learning
-- Produces L2-normalized 384-dim vectors (cosine similarity = dot product)
-- Same model family used in production at Hugging Face, Cohere, and many NLP products
-- **MTEB benchmark** top performer in its size class
-
-### The Index: Flat Vector (Float32Array)
-```
-Storage  = packed Float32Array binary    # all vectors contiguous in memory
-Search   = dot product (L2-normalized)   # dot product = cosine similarity
-Unrolled = 4× loop unrolling             # better JIT/instruction-level parallelism
-Top-K    = full sort (fast at 8K scale)  # partial sort at larger scale
-```
-
-The flat vector index stores all 8,258 embedding vectors in a single contiguous
-`Float32Array`. At query time, it computes the dot product of the query vector
-against every stored vector (which equals cosine similarity for L2-normalized
-vectors) and returns the top-k results. For 8K vectors × 384 dims, this is
-~3.2M multiplications — V8's JIT handles this in **5-15ms**.
-
-For production at 100k+ vectors, swap the flat index for HNSW (O(log n) ANN):
-- **Pinecone**: replace `vectorIndex.search()` with `index.query({ vector, topK: k })`
-- **Qdrant**: replace `vectorIndex.search()` with `client.search(collection, { vector, limit: k })`
-- **Weaviate**: HNSW as default index
-- **FAISS**: Facebook's vector library
-
----
-
-## 📁 Project Structure
-
-```
-DSA-Based-Search-Engine/
-├── corpus/
-│   ├── all-problems.json          # 8,258+ merged problems
-│   └── vector-index/
-│       ├── vectors.bin             # packed Float32Array binary (generated by build-index.js)
-│       └── metadata.json          # problem metadata for result hydration
-├── utils/
-│   ├── embed.js                   # singleton transformer embedding utility
-│   ├── vectorStore.js             # pure-JS flat vector index (Float32Array + dot product)
-│   └── merge.js                   # merge scraped platform files
-├── build-index.js                 # [V2] generate embeddings + build vector index
-├── index.js                       # [V2] Express server — flat cosine vector search
-├── index.html                     # [V2] Premium AI-era UI
-├── styles.css                     # [V2] Dark theme with grid background
-├── script.js                      # [V2] Frontend — semantic match %, latency display
-└── docs.html                      # [V2] Technical documentation
-```
-
----
-
-## 📊 Data Sources
-
-| Platform | Problems | Scraper |
-|---|---|---|
-| Codeforces | ~5,000 | `scrapeCodeforces.js` |
-| LeetCode | ~3,000 | `scrapeLeetcode.js` (Puppeteer + GraphQL) |
-| AtCoder | ~1,000 | `scrapeAtcoder.js` |
-| CSES | ~300 | `scrapeCses.js` |
-
----
-
-## 💡 Interview Talking Points
-
-> "I built a semantic search engine over 8,000+ DSA problems using sentence transformers and a flat vector index.
-> The embedding model is `all-MiniLM-L6-v2` which converts each problem into a 384-dim vector.
-> Search uses dot product over L2-normalized Float32Arrays — same math as Pinecone and Qdrant under the hood.
-> Migrating from my flat index to Pinecone would be a one-line change in the search call."
-
----
-
-## 👤 Author
-
-**Abhijit Balpande**
-- **GitHub:** [AbhijitDoesCoding](https://github.com/AbhijitDoesCoding)
-- **LinkedIn:** [Abhijit Balpande](https://www.linkedin.com/in/abhijit-balpande/)
-- **Repository:** [DSA Search Engine](https://github.com/AbhijitDoesCoding/DSA-Based-Search-Engine.git)
+ISC © Abhijit Balpande
